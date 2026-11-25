@@ -1,0 +1,777 @@
+{
+  "evaluatedAt": "2026-11-19T16:09:26.008Z",
+  "promptVersion": "b2-song-analysis-v1",
+  "models": {
+    "standard": "gemini-3.8-flash",
+    "deep": "gemini-4-argon",
+    "chat": "gemini-3.5-flash-lite"
+  },
+  "results": [
+    {
+      "id": "ambiguous-word",
+      "model": "gemini-3.8-flash",
+      "status": "ok",
+      "durationMs": 17110,
+      "usage": {
+        "promptTokenCount": 153,
+        "candidatesTokenCount": 558,
+        "totalTokenCount": 1828,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 153
+          }
+        ],
+        "thoughtsTokenCount": 1117,
+        "serviceTier": "standard"
+      },
+      "invalidQuotes": [],
+      "analysis": {
+        "summaryUk": "Висловлювання передає почуття образи й тривалого емоційного болю після розриву або покинутості: одна людина пішла далі, а інша змушена самотужки долати наслідки.",
+        "vocabulary": [
+          {
+            "expression": "carry the weight",
+            "quote": "carry the weight",
+            "meaningUk": "нести тягар (психологічний або практичний)",
+            "explanationUk": "Ідіоматичний зворот, який найчастіше означає переживання сильного емоційного тиску, провини чи відповідальності за ситуацію, що склалася.",
+            "exampleEn": "Even years after the divorce, she had to carry the weight of his unpaid debts."
+          },
+          {
+            "expression": "leave someone on the platform",
+            "quote": "left me on the platform",
+            "meaningUk": "залишити когось на пероні / покинути наодинці з труднощами",
+            "explanationUk": "Образний вислів, який створює алюзію на поїзд, що рушив далі без пасажира; метафора різкого розриву або раптової відмови від партнерства.",
+            "exampleEn": "When the startup faced legal scrutiny, the lead investor backed out and left the team on the platform."
+          }
+        ],
+        "grammar": [
+          {
+            "construction": "Протиставлення Past Simple та Present Simple з прислівником 'still'",
+            "quote": "You left me on the platform, but I still carry the weight.",
+            "explanationUk": "Граматичний контраст між одноразовою завершеною дією в минулому (left) та триваючим станом у теперішньому (still carry) підкреслює асиметрію: дія кривдника вже в минулому, але її наслідки досі обтяжують мовця.",
+            "exampleEn": "They sold the house long ago, but we still feel the loss."
+          }
+        ],
+        "subtext": [
+          {
+            "quote": "You left me on the platform, but I still carry the weight.",
+            "interpretationUk": "Метафоричний образ поїздки вказує на те, що адресат продовжив рух життям далі, кинувши мовця, який залишився не лише з розбитим серцем, а й з усім вантажем невирішених проблем.",
+            "uncertaintyUk": "Неможливо однозначно стверджувати, чи йдеться суто про метафору розриву стосунків, чи вислів має буквальне підґрунтя (реальний інцидент на вокзалі з важкими валізами, переосмислений образно)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "collocation",
+      "model": "gemini-3.8-flash",
+      "status": "ok",
+      "durationMs": 10208,
+      "usage": {
+        "promptTokenCount": 152,
+        "candidatesTokenCount": 562,
+        "totalTokenCount": 917,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 152
+          }
+        ],
+        "thoughtsTokenCount": 203,
+        "serviceTier": "standard"
+      },
+      "invalidQuotes": [],
+      "analysis": {
+        "summaryUk": "Речення описує емоційне рішення автора піти на ризик заради стосунків або спільного майбутнього, попри поступове наростання невпевненості та сумнівів.",
+        "vocabulary": [
+          {
+            "expression": "take a chance on (someone/something)",
+            "quote": "I took a chance on us",
+            "meaningUk": "ризикнути заради когось/чогось, дати шанс",
+            "explanationUk": "Ідіоматичний вираз, який означає свідоме прийняття ризику з надією на позитивний результат, попри відсутність гарантій.",
+            "exampleEn": "Even after all the setbacks, the manager decided to take a chance on the young designer."
+          },
+          {
+            "expression": "creep in",
+            "quote": "doubt was creeping in",
+            "meaningUk": "підкрадатися, повільно закрадатися",
+            "explanationUk": "Фразове дієслово, що в переносному значенні описує поступову, ледь помітну появу негативних думок, почуттів чи відчуттів.",
+            "exampleEn": "As the deadline approached, a sense of panic began to creep in."
+          }
+        ],
+        "grammar": [
+          {
+            "construction": "Concession clause with 'though'",
+            "quote": "though doubt was creeping in",
+            "explanationUk": "Підрядне речення поступки, введене сполучником 'though'. Воно протиставляє дію в головній частині (рішення ризикнути) супутній перешкоді або внутрішньому спротиву (сумнівам).",
+            "exampleEn": "She accepted the overseas offer, though fear of the unknown lingered."
+          },
+          {
+            "construction": "Past Continuous for a developing background process",
+            "quote": "was creeping in",
+            "explanationUk": "Минулий тривалий час підкреслює поступовий розвиток процесу закрадання сумнівів на фоні одноразової дії прийняття рішення ('took a chance').",
+            "exampleEn": "He kept pitching his idea, even while skepticism was visibly rising among the board members."
+          }
+        ],
+        "subtext": [
+          {
+            "quote": "I took a chance on us, though doubt was creeping in.",
+            "interpretationUk": "Висловлювання передає емоційну вразливість і свідомий внутрішній конфлікт: людина вклалася у стосунки або спільну справу, знаючи про наявні тривожні дзвіночки чи власну невпевненість.",
+            "uncertaintyUk": "З контексту невідомо, чим завершилася ця спроба — успіхом чи розчаруванням, а також що саме стало джерелом сумнівів (зовнішні обставини чи поведінка партнера)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "idiom",
+      "model": "gemini-3.8-flash",
+      "status": "ok",
+      "durationMs": 10282,
+      "usage": {
+        "promptTokenCount": 153,
+        "candidatesTokenCount": 409,
+        "totalTokenCount": 1070,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 153
+          }
+        ],
+        "thoughtsTokenCount": 508,
+        "serviceTier": "standard"
+      },
+      "invalidQuotes": [],
+      "analysis": {
+        "summaryUk": "Речення містить метафору на основі відомої ідіоми: спроби замовчувати проблеми призвели до того, що ситуація стала критичною та нестерпною.",
+        "vocabulary": [
+          {
+            "expression": "sweep something under the rug",
+            "quote": "swept it under the rug",
+            "meaningUk": "замітати під килим; приховувати або ігнорувати проблему замість її розв'язання",
+            "explanationUk": "Усталений ідіоматичний вираз (варіант із 'carpet' також поширений у британській англійській), що означає спробу приховати неприємні факти чи труднощі, удаючи, що їх не існує.",
+            "exampleEn": "Instead of addressing the budget deficit, the management simply swept it under the rug."
+          }
+        ],
+        "grammar": [
+          {
+            "construction": "Adverbial clause of time with 'until' + Past Simple",
+            "quote": "until the room was full of dust",
+            "explanationUk": "Підрядне речення часу зі сполучником 'until', що позначає межу тривалості дії в минулому. В обох частинах вжито Past Simple ('swept' і 'was'), оскільки описується послідовність завершених станів у минулому.",
+            "exampleEn": "They delayed the decision until the deadline was completely missed."
+          }
+        ],
+        "subtext": [
+          {
+            "quote": "until the room was full of dust",
+            "interpretationUk": "Розширення метафори: тривале замовчування проблеми призвело до того, що 'пил' (наслідки невирішених конфліктів або помилок) заповнив увесь простір, унеможлививши подальше ігнорування ситуації.",
+            "uncertaintyUk": "Контекст не уточнює, якої саме сфери стосується проблема — міжособистісних стосунків, роботи чи організаційного конфлікту."
+          }
+        ]
+      }
+    },
+    {
+      "id": "phrasal-verbs",
+      "model": "gemini-3.8-flash",
+      "status": "ok",
+      "durationMs": 19337,
+      "usage": {
+        "promptTokenCount": 152,
+        "candidatesTokenCount": 581,
+        "totalTokenCount": 1888,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 152
+          }
+        ],
+        "thoughtsTokenCount": 1155,
+        "serviceTier": "standard"
+      },
+      "invalidQuotes": [],
+      "analysis": {
+        "summaryUk": "Речення описує послідовні дії оповідача, який спочатку відхилив пропозицію, а згодом повністю відмовився від участі в угоді або розірвав домовленість.",
+        "vocabulary": [
+          {
+            "expression": "turn down",
+            "quote": "turned down the offer",
+            "meaningUk": "відхилити, відмовитися від пропозиції",
+            "explanationUk": "Поширене перехідне фразове дієслово, що означає рішення не приймати зроблену пропозицію (наприклад, роботу, допомогу або запрошення).",
+            "exampleEn": "She decided to turn down the promotion because it required relocating abroad."
+          },
+          {
+            "expression": "back out of",
+            "quote": "backed out of the deal",
+            "meaningUk": "вийти з угоди, відступитися від домовленостей, дати задній хід",
+            "explanationUk": "Трикомпонентне фразове дієслово (verb + adverb + preposition), яке означає припинення участі у раніше погодженій справі або невиконання взятих на себе зобов'язань, часто в останній момент.",
+            "exampleEn": "The buyer backed out of the contract just before signing the final papers."
+          }
+        ],
+        "grammar": [
+          {
+            "construction": "Past Simple sequential actions with 'then'",
+            "quote": "turned down the offer, then backed out",
+            "explanationUk": "Використання однорідних присудків у Past Simple, поєднаних часовим прислівником 'then', для вираження ланцюжка послідовних дій у минулому без дублювання підмета 'I'.",
+            "exampleEn": "We reviewed the terms, then signed the agreement."
+          },
+          {
+            "construction": "Three-part (phrasal-prepositional) verb structure",
+            "quote": "backed out of the deal",
+            "explanationUk": "Нероздільне трикомпонентне дієслово (verb + particle + preposition), яке обов'язково вимагає після себе прямого або прийменникового додатка ('the deal').",
+            "exampleEn": "They cannot back out of the partnership without paying a penalty."
+          }
+        ],
+        "subtext": [
+          {
+            "quote": "I turned down the offer, then backed out of the deal.",
+            "interpretationUk": "Мовець, імовірно, виявив серйозні ризики або неприйнятні умови, що спонукало його до категоричного припинення співпраці на різних етапах.",
+            "uncertaintyUk": "Текст не уточнює, чи 'the offer' та 'the deal' — це етапи однієї ситуації (наприклад, пропозиція щодо зміни умов і подальший зрив угоди), чи дві різні події, а також відсутні конкретні причини такого рішення."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ellipsis",
+      "model": "gemini-3.8-flash",
+      "status": "ok",
+      "durationMs": 17405,
+      "usage": {
+        "promptTokenCount": 150,
+        "candidatesTokenCount": 470,
+        "totalTokenCount": 1272,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 150
+          }
+        ],
+        "thoughtsTokenCount": 652,
+        "serviceTier": "standard"
+      },
+      "invalidQuotes": [],
+      "analysis": {
+        "summaryUk": "Лаконічне висловлювання про глибокий розрив у прагненнях двох людей під час кризи або конфлікту, побудоване на стилістичній симетрії та протиставленні.",
+        "vocabulary": [
+          {
+            "expression": "way out",
+            "quote": "a way out",
+            "meaningUk": "вихід зі становища, спосіб утечі, порятунок",
+            "explanationUk": "Ідіоматичний вираз, що позначає можливість уникнути неприємної, гнітючої або безвихідної ситуації.",
+            "exampleEn": "He realized the partnership was toxic and began looking for a way out."
+          }
+        ],
+        "grammar": [
+          {
+            "construction": "Gapping (еліпсис дієслова з комою)",
+            "quote": "I, a way out",
+            "explanationUk": "Стилістичний прийом пропуску дієслова, яке вже згадувалося в першій клаузі ('wanted'). Кома після 'I' позначає еліптичну позицію пропущеного предиката, роблячи структуру речення компактнішою та виразнішою.",
+            "exampleEn": "Mark chose the truth; Sarah, comfort."
+          },
+          {
+            "construction": "Крапка з комою між незалежними частинами (Semicolon)",
+            "quote": "You wanted a reason; I",
+            "explanationUk": "Крапка з комою об'єднує дві семантично протиставлені, але синтаксично пов'язані частини складного безсполучникового речення для посилення контрасту.",
+            "exampleEn": "Some fought for glory; others, mere survival."
+          }
+        ],
+        "subtext": [
+          {
+            "quote": "You wanted a reason; I, a way out.",
+            "interpretationUk": "У стосунках виникла непереборна емоційна дистанція: одна сторона прагнула раціоналізації, пояснень або виправдань, тоді як інша вже вирішила все припинити й потребувала лише звільнення.",
+            "uncertaintyUk": "Контекст не уточнює характер взаємин (романтичні стосунки, дружба чи робоче партнерство), а також природу події, яка спровокувала це бажання розійтися."
+          }
+        ]
+      }
+    },
+    {
+      "id": "conditional",
+      "model": "gemini-3.8-flash",
+      "status": "ok",
+      "durationMs": 12128,
+      "usage": {
+        "promptTokenCount": 156,
+        "candidatesTokenCount": 317,
+        "totalTokenCount": 1275,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 156
+          }
+        ],
+        "thoughtsTokenCount": 802,
+        "serviceTier": "standard"
+      },
+      "invalidQuotes": [],
+      "analysis": {
+        "summaryUk": "Речення виражає глибокий жаль або каяття щодо минулого вчинку (підписання документа), який було скоєно через незнання або приховування правдивих фактів.",
+        "vocabulary": [],
+        "grammar": [
+          {
+            "construction": "Third Conditional (Умовне речення третього типу)",
+            "quote": "If I'd known the truth, I wouldn't have signed that page.",
+            "explanationUk": "Конструкція використовується для вираження нереальної умови в минулому та її гіпотетичного наслідку, який уже неможливо змінити. Складається з 'If + Past Perfect' (скорочення 'I'd' означає 'I had') у підрядній частині та 'would have + V3' у головній.",
+            "exampleEn": "If she had checked the terms carefully, she wouldn't have agreed to the deal."
+          }
+        ],
+        "subtext": [
+          {
+            "quote": "If I'd known the truth, I wouldn't have signed that page.",
+            "interpretationUk": "Мовець, імовірно, відчуває себе ошуканим або маніпульованим, а наслідки підписання виявилися неприємними чи юридично/фінансово обтяжливими.",
+            "uncertaintyUk": "Контекст не уточнює, про який саме документ ідеться (контракт, зізнання, відмова від прав тощо) та чи була правда прихована навмисно іншими людьми."
+          }
+        ]
+      }
+    },
+    {
+      "id": "contractions",
+      "model": "gemini-3.8-flash",
+      "status": "ok",
+      "durationMs": 13259,
+      "usage": {
+        "promptTokenCount": 152,
+        "candidatesTokenCount": 450,
+        "totalTokenCount": 1346,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 152
+          }
+        ],
+        "thoughtsTokenCount": 744,
+        "serviceTier": "standard"
+      },
+      "invalidQuotes": [],
+      "analysis": {
+        "summaryUk": "Фраза є типовим розмовним виправданням за нездійснений дзвінок, де причиною вказується раптово розряджений телефон.",
+        "vocabulary": [
+          {
+            "expression": "outta",
+            "quote": "outta",
+            "meaningUk": "з, закінчився (скорочення від 'out of')",
+            "explanationUk": "Фонетичне скорочення та неформальне злиття прийменникової фрази 'out of', характерне для невимушеного усного мовлення або листування.",
+            "exampleEn": "I'm outta patience, so please get to the point."
+          },
+          {
+            "expression": "run out of charge",
+            "quote": "ran outta charge",
+            "meaningUk": "розрядитися (про акумулятор чи пристрій)",
+            "explanationUk": "Фразове дієслово 'run out of' означає вичерпати запас чого-небудь; у контексті техніки вказує на повну втрату заряду батареї.",
+            "exampleEn": "My tablet ran out of charge right in the middle of the presentation."
+          }
+        ],
+        "grammar": [
+          {
+            "construction": "Modal Perfect (would + have + Past Participle)",
+            "quote": "would've called",
+            "explanationUk": "Конструкція виражає нереалізований намір або дію в минулому, яка не відбулася через певні перешкоди. Форма 'would've' є розмовним скороченням від 'would have'.",
+            "exampleEn": "I would've sent the report earlier, but the internet connection went down."
+          }
+        ],
+        "subtext": [
+          {
+            "quote": "I would've called, but my phone ran outta charge.",
+            "interpretationUk": "Мовець намагається зняти із себе відповідальність за порушення домовленості або відсутність зв'язку, перекладаючи вину на технічну несправність пристрою.",
+            "uncertaintyUk": "Без ширшого контексту неможливо визначити, чи це реальний факт розрядки пристрою, чи ввічлива відмовка для маскування забудькуватості або небажання спілкуватися."
+          }
+        ]
+      }
+    },
+    {
+      "id": "irony",
+      "model": "gemini-3.8-flash",
+      "status": "ok",
+      "durationMs": 23455,
+      "usage": {
+        "promptTokenCount": 151,
+        "candidatesTokenCount": 726,
+        "totalTokenCount": 2417,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 151
+          }
+        ],
+        "thoughtsTokenCount": 1540,
+        "serviceTier": "standard"
+      },
+      "invalidQuotes": [],
+      "analysis": {
+        "summaryUk": "Коротке експресивне повідомлення, сповнене сарказму та розчарування через чергове скасування поїзда, що погіршило і без того невдалий день мовця.",
+        "vocabulary": [
+          {
+            "expression": "brilliant",
+            "quote": "Brilliant.",
+            "meaningUk": "чудово, геніально (іронічно: жахливо, катастрофічно)",
+            "explanationUk": "У прямому значенні слово означає «блискучий» або «чудовий», проте тут вжито як саркастична однослівна реакція на неприємність для вираження сильного роздратування.",
+            "exampleEn": "The Wi-Fi crashed right in the middle of my presentation. Brilliant."
+          },
+          {
+            "expression": "exactly what I needed",
+            "quote": "Exactly what I needed today.",
+            "meaningUk": "саме те, чого бракувало; тільки цього не вистачало",
+            "explanationUk": "Саркастичне кліше, яке буквально перекладається як «саме те, що мені було потрібно», але в контексті неприємностей позначає подію, яка лише додала проблем.",
+            "exampleEn": "Spilling hot tea on my laptop was exactly what I needed this morning."
+          }
+        ],
+        "grammar": [
+          {
+            "construction": "Еліптичні речення (Elliptical / Minor sentences)",
+            "quote": "Another cancelled train. Brilliant.",
+            "explanationUk": "Усі фрагменти тексту позбавлені повноцінної предикативної пари (підмет + присудок). Пропущено частини на зразок '[There is] another cancelled train' та '[That is] brilliant'. Такий лаконізм типовий для розмовної мови для передачі безпосередніх емоцій.",
+            "exampleEn": "Another flat tyre. Great."
+          },
+          {
+            "construction": "Вільне підрядне речення (Free / Fused relative clause) у ролі фрази-реакції",
+            "quote": "Exactly what I needed today.",
+            "explanationUk": "Конструкція з 'what' утворює іменникову групу (номінативне відносне речення), еквівалентну 'the thing that I needed'. Все речення є еліптичним предикативом без зв'язки (тобто опускається '[That is] exactly what...').",
+            "exampleEn": "Not what I expected from a five-star hotel."
+          }
+        ],
+        "subtext": [
+          {
+            "quote": "Another cancelled train.",
+            "interpretationUk": "Використання слова 'another' вказує на те, що скасування транспорту є повторюваним досвідом для мовця, а не поодиноким випадком.",
+            "uncertaintyUk": "Неможливо точно встановити, чи це чергове скасування в межах одного дня, чи це регулярна проблема залізниці, з якою мовець стикається постійно."
+          },
+          {
+            "quote": "Brilliant. Exactly what I needed today.",
+            "interpretationUk": "Чистий сарказм (антифраза). Уточнення 'today' натякає на те, що день уже був стресовим або невдалим, а скасування потяга стало останньою краплею.",
+            "uncertaintyUk": "Є припущенням, що день до цього був поганим; цілком можливо, що день був звичайним, проте ця подія кардинально зіпсувала плани."
+          }
+        ]
+      }
+    },
+    {
+      "id": "slang-register",
+      "model": "gemini-3.8-flash",
+      "status": "ok",
+      "durationMs": 22531,
+      "usage": {
+        "promptTokenCount": 153,
+        "candidatesTokenCount": 558,
+        "totalTokenCount": 2101,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 153
+          }
+        ],
+        "thoughtsTokenCount": 1390,
+        "serviceTier": "standard"
+      },
+      "invalidQuotes": [],
+      "analysis": {
+        "summaryUk": "Мовець ділиться враженнями від концерту, протиставляючи шалену якість та енергетику заходу власному сильному фізичному виснаженню наприкінці.",
+        "vocabulary": [
+          {
+            "expression": "gig",
+            "quote": "That gig",
+            "meaningUk": "концерт, виступ",
+            "explanationUk": "Розмовне позначення музичного виступу або концерту (також може означати тимчасовий підробіток).",
+            "exampleEn": "We managed to get front-row tickets for their London gig."
+          },
+          {
+            "expression": "fire",
+            "quote": "was fire",
+            "meaningUk": "вогонь, бомбезний, суперкрутий",
+            "explanationUk": "Сучасний молодіжний сленг, де іменник вживається у ролі предиката для вираження найвищого захоплення.",
+            "exampleEn": "Her entire acoustic set was absolute fire."
+          },
+          {
+            "expression": "knackered",
+            "quote": "was knackered",
+            "meaningUk": "знесилений, виснажений ущент",
+            "explanationUk": "Поширений неформальний (переважно британський) сленговий вираз для позначення крайньої фізичної втоми.",
+            "exampleEn": "After helping my brother move furniture all day, I was completely knackered."
+          }
+        ],
+        "grammar": [
+          {
+            "construction": "Складносурядне речення зі сполучником контрасту but",
+            "quote": "That gig was fire, but I was knackered",
+            "explanationUk": "Використання сполучника but поєднує дві предикативні частини у Past Simple, підкреслюючи парадоксальне поєднання захоплення та втоми.",
+            "exampleEn": "The presentation went brilliantly, but I felt drained afterwards."
+          },
+          {
+            "construction": "Прийменник by у значенні часової межі (by the end)",
+            "quote": "by the end",
+            "explanationUk": "Прийменник by фіксує момент або завершальну точку, до настання якої стан втоми досяг свого піка.",
+            "exampleEn": "By the end of the conference, everyone was eager to head home."
+          }
+        ],
+        "subtext": [
+          {
+            "quote": "That gig was fire, but I was knackered by the end.",
+            "interpretationUk": "Мовець пережив інтенсивний досвід — імовірно, активно танцював у натовпі, підспівував або перебував у дорозі, через що позитивні емоції супроводжувалися повним вичерпанням енергії.",
+            "uncertaintyUk": "З контексту не зрозуміло, чи був мовець звичайним відвідувачем концерту, чи сам виступав на сцені як артист."
+          }
+        ]
+      }
+    },
+    {
+      "id": "plain-text",
+      "model": "gemini-3.8-flash",
+      "status": "ok",
+      "durationMs": 16604,
+      "usage": {
+        "promptTokenCount": 152,
+        "candidatesTokenCount": 428,
+        "totalTokenCount": 1588,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 152
+          }
+        ],
+        "thoughtsTokenCount": 1008,
+        "serviceTier": "standard"
+      },
+      "invalidQuotes": [],
+      "analysis": {
+        "summaryUk": "Текст описує простий ранішній момент: настання дня та вихід оповідача з приміщення. Використання теперішнього часу створює ефект безпосередньої присутності спостерігача.",
+        "vocabulary": [
+          {
+            "expression": "be up",
+            "quote": "The sun is up.",
+            "meaningUk": "зійти, піднятися (про сонце)",
+            "explanationUk": "Прислівник 'up' у поєднанні з дієсловом 'to be' позначає, що небесне світило вже піднялося над горизонтом. Також у розмовній мові ця конструкція часто означає 'прокинутися / бути на ногах' щодо людини (наприклад, 'I'm up').",
+            "exampleEn": "We need to start harvesting before the sun is up."
+          }
+        ],
+        "grammar": [
+          {
+            "construction": "Narrative Present Simple",
+            "quote": "I open the door and walk outside.",
+            "explanationUk": "Використання простого теперішнього часу (Present Simple) для послідовних дій створює ефект 'оповідного/історичного теперішнього' (Narrative Present). Це типово для літературних творів, сценаріїв або живих розповідей, оскільки надає розповіді кінематографічності та динаміки, скорочуючи психологічну дистанцію між читачем і оповідачем.",
+            "exampleEn": "He turns the key in the ignition and waits for the engine to start."
+          }
+        ],
+        "subtext": [
+          {
+            "quote": "I open the door and walk outside.",
+            "interpretationUk": "Вихід назовні на світанку може сприйматися як метафора нового початку, готовності зустріти новий день або звільнення від замкненості.",
+            "uncertaintyUk": "Через крайній лаконізм уривка важко однозначно стверджувати про символізм; це цілком може бути звичайна констатація побутової дії."
+          }
+        ]
+      }
+    },
+    {
+      "id": "contractions",
+      "model": "gemini-4-argon",
+      "status": "ok",
+      "durationMs": 14557,
+      "usage": {
+        "promptTokenCount": 748,
+        "candidatesTokenCount": 711,
+        "totalTokenCount": 1459,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 748
+          }
+        ],
+        "candidatesTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 711
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "invalidQuotes": [],
+      "analysis": {
+        "summaryUk": "Я б зателефонував, але мій телефон розрядився. (Розмoвне виправдання за відсутність дзвінка в минулому через те, що сіла батарея).",
+        "vocabulary": [
+          {
+            "expression": "run out of charge",
+            "quote": "ran outta charge",
+            "meaningUk": "розрядитися, сісти (про батарею пристрою)",
+            "explanationUk": "Фразове дієслово 'run out of' означає вичерпання запасу чогось. У поєднанні з 'charge' (заряд) це стандартний спосіб сказати, що в телефоні чи іншому гаджеті сіла батарея (також часто кажуть 'my phone died' або 'ran out of battery').",
+            "exampleEn": "My electric toothbrush ran out of charge right in the middle of brushing."
+          },
+          {
+            "expression": "outta",
+            "quote": "outta",
+            "meaningUk": "з, без (неформальне скорочення від 'out of')",
+            "explanationUk": "Фонетичне скорочення (eye dialect), яке відображає швидку розмовну вимову прийменників 'out of'. Дуже поширене в неформальному усному мовленні та листуванні, особливо в американській англійській.",
+            "exampleEn": "Let's get outta here before the traffic gets worse."
+          }
+        ],
+        "grammar": [
+          {
+            "construction": "would've + Past Participle (Імпліцитний Third Conditional)",
+            "quote": "I would've called, but",
+            "explanationUk": "Конструкція 'would have + V3' (скорочено 'would've') використовується для опису нереальної дії в минулому — того, що могло б статися за інших умов, але не сталося. Замість класичної умови з 'if' (наприклад, 'if my phone hadn't died'), тут використано сполучник 'but', який вводить реальну причину, чому дія не відбулася.",
+            "exampleEn": "She would've joined us for dinner, but she had to work late."
+          }
+        ],
+        "subtext": [
+          {
+            "quote": "I would've called, but my phone ran outta charge.",
+            "interpretationUk": "Вибачення або виправдання, мета якого — запевнити співрозмовника, що відсутність дзвінка була спричинена технічною проблемою, а не байдужістю чи забудькуватістю.",
+            "uncertaintyUk": "Фактом є лише повідомлення про розряджений телефон як перешкоду для дзвінка. Без ширшого контексту та інтонації неможливо знати напевно, чи це щира правда, чи типова ввічлива відмовка, щоб уникнути конфлікту."
+          }
+        ]
+      }
+    },
+    {
+      "id": "irony",
+      "model": "gemini-4-argon",
+      "status": "ok",
+      "durationMs": 20037,
+      "usage": {
+        "promptTokenCount": 747,
+        "candidatesTokenCount": 807,
+        "totalTokenCount": 1554,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 747
+          }
+        ],
+        "candidatesTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 807
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "invalidQuotes": [],
+      "analysis": {
+        "summaryUk": "Мовець висловлює роздратування та сарказм через чергове скасування поїзда, натякаючи, що це лише погіршує і без того важкий день.",
+        "vocabulary": [
+          {
+            "expression": "Brilliant",
+            "quote": "Brilliant.",
+            "meaningUk": "Чудово, блискуче (тут: вжито іронічно у значенні «жахливо», «гірше не буває»).",
+            "explanationUk": "Хоча пряме значення слова — «чудовий» або «геніальний», у розмовній англійській (особливо в британському варіанті) воно дуже часто використовується як саркастичний вигук у відповідь на неприємну ситуацію.",
+            "exampleEn": "I just spilled coffee all over my white shirt. Brilliant."
+          },
+          {
+            "expression": "Exactly what I needed",
+            "quote": "Exactly what I needed today.",
+            "meaningUk": "Саме те, що мені було потрібно (тут: сарказм, що означає «це останнє, чого мені сьогодні бракувало»).",
+            "explanationUk": "Сталий вираз, який у негативному контексті набуває протилежного значення. Використовується, щоб підкреслити, наскільки невчасною та небажаною є подія.",
+            "exampleEn": "A flat tire in the middle of a storm—exactly what I needed."
+          }
+        ],
+        "grammar": [
+          {
+            "construction": "Conversational Ellipsis (Sentence Fragments) / Еліпсис у розмовній мові",
+            "quote": "Another cancelled train. Brilliant.",
+            "explanationUk": "У неформальному мовленні або внутрішньому монолозі часто опускаються підмет і присудок (наприклад, замість «There is another cancelled train» та «That is brilliant»). Такі неповні речення роблять висловлювання більш емоційним, природним та передають роздратування мовця.",
+            "exampleEn": "Another rainy Monday. Just great."
+          },
+          {
+            "construction": "Nominal Cleft-like Clause with 'What' (Elliptical) / Еліптичне речення зі словом 'What'",
+            "quote": "Exactly what I needed today.",
+            "explanationUk": "Тут пропущено початкову частину «This is...» або «That's...». Конструкція «what + підмет + присудок» виступає в ролі іменникової фрази (те, що мені було потрібно). Модифікатор «Exactly» підсилює іронічний ефект.",
+            "exampleEn": "More paperwork. Just what I wanted this evening."
+          }
+        ],
+        "subtext": [
+          {
+            "quote": "Another cancelled train.",
+            "interpretationUk": "Слово «Another» (ще один / черговий) є фактом у тексті, який вказує на те, що скасування поїздів стається не вперше і проблема має системний або повторюваний характер.",
+            "uncertaintyUk": "Невідомо, чи це другий поїзд поспіль у цей самий день, чи мовець загалом часто стикається зі скасуванням рейсів на цьому маршруті."
+          },
+          {
+            "quote": "Brilliant. Exactly what I needed today.",
+            "interpretationUk": "Яскравий прояв вербальної іронії та сарказму. Підтекст полягає в тому, що день мовця, ймовірно, вже йшов шкереберть або був напруженим, а скасований поїзд став «останньою краплею».",
+            "uncertaintyUk": "Це припущення щодо загального стану дня мовця (базується на слові «today»): ми не знаємо напевно, чи сталися інші неприємності до цього, чи мовець просто дуже поспішає на важливу зустріч саме сьогодні."
+          }
+        ]
+      }
+    },
+    {
+      "id": "slang-register",
+      "model": "gemini-4-argon",
+      "status": "ok",
+      "durationMs": 15840,
+      "usage": {
+        "promptTokenCount": 749,
+        "candidatesTokenCount": 974,
+        "totalTokenCount": 1723,
+        "promptTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 749
+          }
+        ],
+        "candidatesTokensDetails": [
+          {
+            "modality": "TEXT",
+            "tokenCount": 974
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "invalidQuotes": [],
+      "analysis": {
+        "summaryUk": "У цьому неформальному реченні мовець ділиться враженнями від виступу чи концерту або ж тимчасової роботи: подія пройшла просто чудово, але наприкінці він був повністю виснажений.",
+        "vocabulary": [
+          {
+            "expression": "gig",
+            "quote": "That gig",
+            "meaningUk": "концерт, живий виступ або тимчасова робота (підробіток)",
+            "explanationUk": "Неформальне слово. Найчастіше означає музичний чи стендап-виступ (як для глядача, так і для артиста), але також широко вживається на позначення разового проєкту або фріланс-роботи.",
+            "exampleEn": "Our band booked a small gig at a local pub this Friday."
+          },
+          {
+            "expression": "fire",
+            "quote": "was fire",
+            "meaningUk": "крутий, неймовірний, «вогонь»",
+            "explanationUk": "Сучасний сленг, де іменник «fire» виступає в ролі прикметника для опису чогось дуже якісного, захопливого або вражаючого. Прямий відповідник українського сленгового «це просто вогонь».",
+            "exampleEn": "Have you heard her new album? The whole thing is fire."
+          },
+          {
+            "expression": "knackered",
+            "quote": "I was knackered",
+            "meaningUk": "страшенно втомлений, виснажений, «без задніх ніг»",
+            "explanationUk": "Дуже поширений у британській (а також австралійській та новозеландській) англійській розмовний прикметник, що означає крайню ступінь фізичної втоми.",
+            "exampleEn": "After helping my friend move furniture all day, I was completely knackered."
+          },
+          {
+            "expression": "by the end",
+            "quote": "by the end",
+            "meaningUk": "під кінець, до моменту завершення",
+            "explanationUk": "Сталий вираз із прийменником «by», який вказує на те, що стан (втома) накопичувався і досяг свого піку не пізніше ніж у фінальній точці події.",
+            "exampleEn": "The hike started out easy, but by the end everyone was limping."
+          }
+        ],
+        "grammar": [
+          {
+            "construction": "Іменник у функції предикативного прикметника (Noun as Adjective)",
+            "quote": "was fire",
+            "explanationUk": "У сучасному сленгу деякі іменники після дієслова-зв'язки «to be» функціонують як повноцінні прикметники без артикля (наприклад, «was fire» замість «was like fire» або «was fiery»). Це надає висловлюванню емоційності та розмовного тону.",
+            "exampleEn": "The food at that new street market is absolute fire."
+          }
+        ],
+        "subtext": [
+          {
+            "quote": "That gig was fire, but I was knackered",
+            "interpretationUk": "Мовець поєднує молодіжний сленг («fire», який популяризувався зі США через інтернет-культуру) та традиційний британський розмовний вираз («knackered»). Такий мікс демонструє дуже невимушений тон спілкування «для своїх». Попри сильну фізичну втому, загальне враження від події залишилося вкрай позитивним.",
+            "uncertaintyUk": "Без ширшого контексту неможливо точно встановити два факти: 1) чи був мовець глядачем на концерті, музикантом на сцені, чи працівником на важкій зміні; 2) чи є мовець британцем, який використовує глобальний інтернет-сленг, чи представником іншої культури, який перейняв британське слово «knackered»."
+          }
+        ]
+      }
+    }
+  ],
+  "chat": {
+    "model": "gemini-3.5-flash-lite",
+    "status": "ok",
+    "durationMs": 3334,
+    "usage": {
+      "promptTokenCount": 74,
+      "candidatesTokenCount": 728,
+      "totalTokenCount": 802,
+      "promptTokensDetails": [
+        {
+          "modality": "TEXT",
+          "tokenCount": 74
+        }
+      ],
+      "serviceTier": "standard"
+    },
+    "text": "Привіт! З задоволенням допоможу розібратися. Рівень B2+ — це чудовий момент, щоб звертати увагу на такі стилістичні деталі, як скорочення та природність мови.\n\n### 1. Що означає *outta*?\n\n**Outta** — це фонетичне написання (slang / informal spelling) фрази **out of** («з чогось», «без чогось»). \n\n* **Регістр:** Це **неформальний (informal)** і розмовний стиль. Ви почуєте це в піснях, фільмах, подкастах та щоденній розмові з друзями чи колегами. \n* *Коли писати:* У формальних есе, робочих імейлах чи академічних текстах так писати не варто — там потрібно використовувати повну форму *out of*. Але в чатах, соцмережах чи прямій мові це абсолютно нормально і звучить дуже природно.\n\nФразовий дієслівний вираз **to run out of (something)** означає «вичерпати щось», «залишитися без чогось». \n* *My phone ran out of charge* = Мій телефон розрядився (дослівно: у мого телефону закінчився заряд).\n\n---\n\n### 2. Виправлення твого речення\n\nТвоє початкове речення: \n> ❌ *My phone run outta charges yesterday*\n\nПравильний варіант:\n> ✅ **My phone ran out of charge yesterday** (розмовний варіант: *My phone ran outta charge yesterday*).\n\n#### Що саме і чому я виправив:\n\n1. **run ➡️ ran**\n   * **Пояснення:** У тебе в кінці є слово *yesterday* (вчора), що вказує на минулий час (Past Simple). Тому дієслово *run* (неправильне) обов'язково треба змінити на другу форму — **ran**.\n\n2. **outta ➡️ out of** (у граматично правильному письмі)\n   * **Пояснення:** Як я писав вище, *outta* — це розмовний сленґ для письма. Якщо ми пишемо грамотно і стандартизовано, краще писати окремо **out of**. (Хоча в розмовній мові носиви кажуть саме *ran outta*).\n\n3. **charges ➡️ charge**\n   * **Пояснення:** Слово *charge* у значенні «заряд батареї» в цьому контексті є незлічуваним іменником (uncountable noun). Його не можна вживати у множині (*charges*), тому що ми не рахуємо «заряди» поштучно. Ми кажемо просто *charge*. \n   *(До речі, слово \"charges\" у множині найчастіше означає «звинувачення» у кримінальному контексті, наприклад: \"The police dropped the charges\").*\n\n**Підсумок:** Якщо хочеш сказати максимально природно в розмові з другом: *\"My phone ran outta charge yesterday\"*. Якщо це більш офіційна ситуація (наприклад, пояснюєш щось босу): *\"My phone ran out of charge yesterday\"*."
+  }
+}

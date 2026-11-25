@@ -1,0 +1,26 @@
+{
+  "name": "english-learning-app",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=22.21.1"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @english/web --filter @english/api run dev",
+    "build": "pnpm -r --if-present run build",
+    "start": "pnpm --filter @english/api start",
+    "typecheck": "pnpm -r --if-present run typecheck",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "test": "pnpm --filter @english/api test",
+    "db:migrate": "pnpm --filter @english/api db:migrate"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "eslint": "^10.0.0",
+    "typescript-eslint": "^8.0.0",
+    "prettier": "^3.6.0",
+    "typescript": "~6.0.3"
+  }
+}

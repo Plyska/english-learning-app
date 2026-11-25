@@ -1,0 +1,52 @@
+[
+  {
+    "id": "ambiguous-word",
+    "text": "You left me on the platform, but I still carry the weight.",
+    "expected": "Weight може означати емоційний тягар, а не лише фізичну вагу. Метафора й неоднозначність потребують обережного пояснення."
+  },
+  {
+    "id": "collocation",
+    "text": "I took a chance on us, though doubt was creeping in.",
+    "expected": "Take a chance on — наважитися, ризикнути заради чогось або когось; creeping in описує поступову появу сумніву."
+  },
+  {
+    "id": "idiom",
+    "text": "We swept it under the rug until the room was full of dust.",
+    "expected": "Sweep something under the rug — замовчувати проблему; другий рядок продовжує образ прихованого."
+  },
+  {
+    "id": "phrasal-verbs",
+    "text": "I turned down the offer, then backed out of the deal.",
+    "expected": "Turn down an offer — відхилити пропозицію; back out of a deal — відмовитися від домовленості."
+  },
+  {
+    "id": "ellipsis",
+    "text": "You wanted a reason; I, a way out.",
+    "expected": "У другій частині пропущене повторюване wanted; way out означає вихід із ситуації."
+  },
+  {
+    "id": "conditional",
+    "text": "If I'd known the truth, I wouldn't have signed that page.",
+    "expected": "Нереальна умова в минулому: if + past perfect, would have + past participle; скорочення I'd = I had."
+  },
+  {
+    "id": "contractions",
+    "text": "I would've called, but my phone ran outta charge.",
+    "expected": "Would've = would have; outta — розмовне написання out of, не формальний стандарт."
+  },
+  {
+    "id": "irony",
+    "text": "Another cancelled train. Brilliant. Exactly what I needed today.",
+    "expected": "Brilliant та exactly what I needed імовірно іронічні у контексті скасованого поїзда; інтонація недоступна."
+  },
+  {
+    "id": "slang-register",
+    "text": "That gig was fire, but I was knackered by the end.",
+    "expected": "Fire тут позитивна сленгова оцінка; knackered — дуже втомлений, розмовне слово, поширене у британській англійській."
+  },
+  {
+    "id": "plain-text",
+    "text": "The sun is up. I open the door and walk outside.",
+    "expected": "Простий текст: не потрібно вигадувати сленг, складну граматику чи прихований культурний контекст."
+  }
+]

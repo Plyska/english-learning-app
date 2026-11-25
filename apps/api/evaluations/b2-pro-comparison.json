@@ -1,0 +1,28 @@
+{
+  "evaluatedAt": "2026-11-19T16:18:17.928Z",
+  "promptVersion": "b2-song-analysis-v2",
+  "model": "gemini-3.1-pro-preview",
+  "results": [
+    {
+      "id": "contractions",
+      "model": "gemini-3.1-pro-preview",
+      "status": "error",
+      "durationMs": 266,
+      "error": "{\"error\":{\"code\":404,\"message\":\"models/gemini-3.1-pro-preview is not found for API version v1, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods.\",\"status\":\"NOT_FOUND\"}}"
+    },
+    {
+      "id": "irony",
+      "model": "gemini-3.1-pro-preview",
+      "status": "error",
+      "durationMs": 171,
+      "error": "{\"error\":{\"code\":404,\"message\":\"models/gemini-3.1-pro-preview is not found for API version v1, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods.\",\"status\":\"NOT_FOUND\"}}"
+    },
+    {
+      "id": "slang-register",
+      "model": "gemini-3.1-pro-preview",
+      "status": "error",
+      "durationMs": 181,
+      "error": "{\"error\":{\"code\":404,\"message\":\"models/gemini-3.1-pro-preview is not found for API version v1, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods.\",\"status\":\"NOT_FOUND\"}}"
+    }
+  ]
+}
