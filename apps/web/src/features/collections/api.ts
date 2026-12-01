@@ -1,3 +1,4 @@
+import type { AnalysisCardSource } from "@english/contracts";
 export type Direction = "en-to-uk" | "uk-to-en";
 export type PartOfSpeech = "noun" | "adj" | "verb" | "phrase";
 export type CollectionInput = {
@@ -23,6 +24,7 @@ export type CardInput = {
   partOfSpeech?: PartOfSpeech | null;
 };
 export type Card = CardInput & {
+  songSources?: AnalysisCardSource[];
   id: string;
   collectionId: string;
   revision: number;

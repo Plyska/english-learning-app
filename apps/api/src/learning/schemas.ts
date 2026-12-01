@@ -43,7 +43,7 @@ export const wordSourceSchema = z.discriminatedUnion("kind", [
     songId: id,
     quote: text,
     analysisId: id.optional(),
-    itemId: id.optional(),
+    itemId: z.string().min(1).max(100).optional(),
   }),
   z.strictObject({
     kind: z.literal("subtitle"),

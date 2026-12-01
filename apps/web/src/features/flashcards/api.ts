@@ -71,6 +71,7 @@ export const flashcardsApi = {
     direction: Direction,
     mode: StudyMode,
     scope: StudyScope,
+    cardIds?: string[],
   ) =>
     request<{ session: StudySession }>("", {
       id,
@@ -78,6 +79,7 @@ export const flashcardsApi = {
       direction,
       mode,
       scope,
+      ...(cardIds ? { cardIds } : {}),
     }),
   get: (id: string, signal?: AbortSignal) =>
     request<{ session: StudySession }>(`/${id}`, undefined, signal),

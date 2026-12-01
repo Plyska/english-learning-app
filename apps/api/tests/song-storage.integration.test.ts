@@ -122,7 +122,11 @@ test(
     assert.equal((await pool.query("SELECT id FROM songs")).rowCount, 2);
     const retrieved = await fetch(base + "/" + saved.id);
     assert.equal(retrieved.status, 200);
-    assert.deepEqual((await retrieved.json()).song, { id: saved.id, ...song });
+    assert.deepEqual((await retrieved.json()).song, {
+      id: saved.id,
+      analysisId: saved.id,
+      ...song,
+    });
     const row = (
       await pool.query(
         "SELECT mode, prompt_version FROM song_analyses WHERE id=$1",

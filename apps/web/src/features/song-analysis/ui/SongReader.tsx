@@ -60,6 +60,10 @@ export function SongReader({
   const [notice, setNotice] = useState("");
   const [analyses, setAnalyses] = useState<LibraryAnalysisSummary[]>([]);
   const [selectedAnalysisId, setSelectedAnalysisId] = useState<string>();
+  const [cardSource, setCardSource] = useState<{
+    songId: string;
+    analysisId: string;
+  }>();
   const [switchingAnalysis, setSwitchingAnalysis] = useState(false);
   const selectionRequest = useRef<AbortController | null>(null);
   useEffect(
@@ -106,12 +110,15 @@ export function SongReader({
       : loadLatestSong(controller.signal).then((remote) => ({
           saved: remote,
           stale: false,
-          analysisId: undefined,
+          analysisId: remote?.analysisId,
         }));
     request
       .then(({ saved: remote, stale, analysisId }) => {
         if (controller.signal.aborted) return;
         if (remote) setSaved(remote);
+        setCardSource(
+          remote && analysisId ? { songId: remote.id, analysisId } : undefined,
+        );
         setSelectedAnalysisId(analysisId);
         setDatabaseMessage(
           stale
@@ -153,6 +160,7 @@ export function SongReader({
       if (controller.signal.aborted || selectionRequest.current !== controller)
         return;
       setSaved(analysis);
+      setCardSource({ songId: analysis.id, analysisId: analysis.analysisId });
       setSelectedAnalysisId(analysis.analysisId);
       setDatabaseMessage(
         analysis.stale
@@ -216,8 +224,8 @@ export function SongReader({
         // Keep any earlier pending result intact; still try the database.
       }
       try {
-        if (librarySong)
-          await songLibraryApi.saveAnalysis(
+        if (librarySong) {
+          const stored = await songLibraryApi.saveAnalysis(
             librarySong.id,
             draft,
             librarySong.lyricsHash,
@@ -226,12 +234,22 @@ export function SongReader({
             mode,
             controller.signal,
           );
-        else await storeSong(next, requestId, { mode }, controller.signal);
+          setCardSource({ songId: stored.id, analysisId: stored.analysisId });
+        } else {
+          const stored = await storeSong(
+            next,
+            requestId,
+            { mode },
+            controller.signal,
+          );
+          setCardSource({ songId: stored.id, analysisId: requestId });
+        }
         if (pendingSaved) clearPendingAnalysis(requestId);
         setDatabaseMessage("Розбір збережено в базі.");
         setStorageError(false);
       } catch {
         if (controller.signal.aborted) return;
+        setCardSource(undefined);
         if (pendingSaved) {
           outcome = "pending";
           setStorageError(false);
@@ -498,6 +516,7 @@ export function SongReader({
             <AnalysisContent
               key={selectedAnalysisId ?? "current"}
               saved={saved}
+              cardSource={cardSource}
             />
           </div>
         )

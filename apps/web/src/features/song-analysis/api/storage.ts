@@ -2,7 +2,7 @@ import type { AnalysisMode } from "./analyze";
 import { songLibraryApi } from "@/features/song-library";
 import type { PendingAnalysis, SavedAnalysis } from "../lib/saved";
 
-export type StoredSong = SavedAnalysis & { id: string };
+export type StoredSong = SavedAnalysis & { id: string; analysisId: string };
 
 async function readResponse(response: Response) {
   const data: unknown = await response.json();

@@ -23,6 +23,7 @@ export class StudyError extends Error {
   }
 }
 type Session = {
+  selected_card_ids: string[] | null;
   id: string;
   collection_id: string;
   direction: Direction;
@@ -143,6 +144,7 @@ async function queueCandidates(
   excluded: QueueItem[] = [],
   sessionId?: string,
   sessionRound?: number,
+  selectedCardIds?: string[],
 ) {
   const result = await client.query<{
     id: string;
@@ -155,9 +157,17 @@ async function queueCandidates(
      WHERE c.collection_id=$1
        AND ($3::text <> 'due' OR p.card_id IS NULL OR p.due_at IS NULL OR p.due_at<=now())
        AND ($4::uuid IS NULL OR EXISTS (SELECT 1 FROM flashcard_session_cards old WHERE old.session_id=$4 AND old.round=$5 AND old.card_id=c.id))
+       AND ($6::uuid[] IS NULL OR c.id=ANY($6))
      ORDER BY CASE WHEN $3='due' AND p.card_id IS NULL THEN 1 ELSE 0 END,
        CASE WHEN $3='due' THEN p.due_at END NULLS FIRST, lower(c.english), c.id, d.ord`,
-    [collectionId, directions, scope, sessionId ?? null, sessionRound ?? null],
+    [
+      collectionId,
+      directions,
+      scope,
+      sessionId ?? null,
+      sessionRound ?? null,
+      selectedCardIds ?? null,
+    ],
   );
   const removed = new Set(
     excluded.map((item) => `${item.cardId}:${item.direction}`),
@@ -205,7 +215,9 @@ export async function createSession(
   direction: Direction,
   mode: Mode = "cards",
   scope: Scope = "all",
+  selectedCardIds?: string[],
 ) {
+  const selection = selectedCardIds ? [...selectedCardIds].sort() : null;
   return transaction(pool, async (client) => {
     const collection = await client.query<{ enabled_directions: Direction[] }>(
       "SELECT enabled_directions FROM collections WHERE id=$1 FOR UPDATE",
@@ -221,18 +233,28 @@ export async function createSession(
         existing.rows[0].collection_id !== collectionId ||
         existing.rows[0].direction !== direction ||
         existing.rows[0].mode !== mode ||
-        existing.rows[0].scope !== scope
+        existing.rows[0].scope !== scope ||
+        JSON.stringify(existing.rows[0].selected_card_ids) !==
+          JSON.stringify(selection)
       )
         throw new StudyError("conflict");
       return state(client, id);
     }
-    const active = await client.query<{ id: string }>(
-      "SELECT id FROM flashcard_sessions WHERE collection_id=$1 AND completed_at IS NULL ORDER BY started_at DESC,id DESC LIMIT 1",
+    const active = await client.query<{
+      id: string;
+      selected_card_ids: string[] | null;
+    }>(
+      "SELECT id,selected_card_ids FROM flashcard_sessions WHERE collection_id=$1 AND completed_at IS NULL ORDER BY started_at DESC,id DESC LIMIT 1",
       [collectionId],
     );
     if (active.rows[0]) {
       const activeState = await state(client, active.rows[0].id);
-      if (activeState?.mode !== mode || activeState.scope !== scope)
+      if (
+        activeState?.mode !== mode ||
+        activeState.scope !== scope ||
+        JSON.stringify(active.rows[0].selected_card_ids) !==
+          JSON.stringify(selection)
+      )
         throw new StudyError("active");
       return activeState;
     }
@@ -241,12 +263,18 @@ export async function createSession(
       collectionId,
       [direction],
       scope,
+      [],
+      undefined,
+      undefined,
+      selection ?? undefined,
     );
+    if (selection && cards.length !== selection.length)
+      throw new StudyError("conflict");
     if (!cards.length)
       throw new StudyError(scope === "due" ? "nothing_due" : "empty");
     await client.query(
-      "INSERT INTO flashcard_sessions (id,collection_id,direction,mode,scope) VALUES ($1,$2,$3,$4,$5)",
-      [id, collectionId, direction, mode, scope],
+      "INSERT INTO flashcard_sessions (id,collection_id,direction,mode,scope,selected_card_ids) VALUES ($1,$2,$3,$4,$5,$6)",
+      [id, collectionId, direction, mode, scope, selection],
     );
     await insertQueue(client, id, 1, cards);
     return state(client, id);

@@ -19,6 +19,7 @@ export type SaveSong = SavedSong & {
 };
 
 type SongRow = {
+  analysis_id: string;
   id: string;
   lyrics: string;
   model: string;
@@ -30,6 +31,7 @@ type SongRow = {
 function toSavedSong(row: SongRow) {
   return {
     id: row.id,
+    analysisId: row.analysis_id,
     lyrics: row.lyrics,
     result: {
       model: row.model,
@@ -42,7 +44,7 @@ function toSavedSong(row: SongRow) {
 
 export async function getLatestSong(pool: Pool) {
   const result = await pool.query<SongRow>(
-    `SELECT s.id, COALESCE(a.lyrics_snapshot, s.lyrics) AS lyrics, a.model, a.analysis, a.rejected_quotes, a.prompt_version
+    `SELECT s.id, a.id AS analysis_id, COALESCE(a.lyrics_snapshot, s.lyrics) AS lyrics, a.model, a.analysis, a.rejected_quotes, a.prompt_version
      FROM songs s JOIN song_analyses a ON a.song_id = s.id
      WHERE a.lyrics_snapshot IS NOT NULL OR a.lyrics_hash=s.lyrics_hash
      ORDER BY a.created_at DESC, a.id DESC LIMIT 1`,
@@ -52,7 +54,7 @@ export async function getLatestSong(pool: Pool) {
 
 export async function getSong(pool: Pool, id: string) {
   const result = await pool.query<SongRow>(
-    `SELECT s.id, COALESCE(a.lyrics_snapshot, s.lyrics) AS lyrics, a.model, a.analysis, a.rejected_quotes, a.prompt_version
+    `SELECT s.id, a.id AS analysis_id, COALESCE(a.lyrics_snapshot, s.lyrics) AS lyrics, a.model, a.analysis, a.rejected_quotes, a.prompt_version
      FROM songs s JOIN song_analyses a ON a.song_id = s.id
      WHERE s.id = $1 AND (a.lyrics_snapshot IS NOT NULL OR a.lyrics_hash=s.lyrics_hash) ORDER BY a.created_at DESC, a.id DESC LIMIT 1`,
     [id],
