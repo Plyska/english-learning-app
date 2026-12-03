@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { collectionsApi, type Collection } from "@/features/collections/api";
 import { Button, Feedback, Input } from "@/shared/ui/controls";
 
 export function SubtitlesPage() {
@@ -6,6 +7,61 @@ export function SubtitlesPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [collections, setCollections] = useState<Collection[]>([]);
+  const [collectionId, setCollectionId] = useState("");
+  const [includeCue, setIncludeCue] = useState(true);
+  const [settingsReady, setSettingsReady] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    Promise.all([
+      collectionsApi.list("", controller.signal),
+      fetch("/api/subtitles/settings", { signal: controller.signal }).then(
+        async (response) => {
+          if (!response.ok) throw new Error();
+          return response.json() as Promise<{
+            collectionId: string | null;
+            includeCue: boolean;
+          }>;
+        },
+      ),
+    ])
+      .then(([data, settings]) => {
+        setCollections(data.collections);
+        setCollectionId(settings.collectionId ?? "");
+        setIncludeCue(settings.includeCue);
+        setSettingsReady(true);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted)
+          setError("Не вдалося завантажити налаштування та колекції.");
+      });
+    return () => controller.abort();
+  }, []);
+
+  async function saveSettings() {
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const response = await fetch("/api/subtitles/settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          collectionId: collectionId || null,
+          includeCue,
+        }),
+      });
+      if (!response.ok) throw new Error();
+      setNotice("Налаштування збережено.");
+    } catch {
+      setError(
+        "Не вдалося зберегти налаштування. Перевір колекцію та підключення.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function connection(action: "connect" | "revoke") {
     setBusy(true);
@@ -34,6 +90,47 @@ export function SubtitlesPage() {
         <h1>Субтитри HDrezka</h1>
       </div>
       <section className="panel settings-panel grid gap-4">
+        <h2>Збереження слів</h2>
+        <label className="grid gap-2">
+          Колекція для нових карток
+          <select
+            value={collectionId}
+            onChange={(event) => setCollectionId(event.target.value)}
+            disabled={!settingsReady}
+          >
+            <option value="">Обери колекцію</option>
+            {collections.map((collection) => (
+              <option key={collection.id} value={collection.id}>
+                {collection.title}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="grid gap-2">
+          Що зберігати
+          <select
+            value={includeCue ? "cue" : "word"}
+            onChange={(event) => setIncludeCue(event.target.value === "cue")}
+            disabled={!settingsReady}
+          >
+            <option value="cue">Слово з фразою з субтитрів</option>
+            <option value="word">Лише слово</option>
+          </select>
+        </label>
+        <p>
+          Наведи на слово, щоб поставити відео на паузу й побачити переклад.
+          Натисни на слово, щоб додати картку.
+        </p>
+        <div>
+          <Button
+            disabled={busy || !settingsReady}
+            onClick={() => void saveSettings()}
+          >
+            Зберегти налаштування
+          </Button>
+        </div>
+      </section>
+      <section className="panel settings-panel grid gap-4">
         <h2>Підключення Chrome</h2>
         <ol className="list-decimal space-y-2 pl-5">
           <li>
@@ -53,7 +150,8 @@ export function SubtitlesPage() {
         </ol>
         <p className="text-sm text-muted-foreground">
           Для перекладу локальний API передає слово й поточну репліку до Gemini.
-          Новий код замінює попередній.
+          Код дозволяє розширенню перекладати слова й додавати картки до
+          вибраної колекції. Новий код замінює попередній.
         </p>
         <div className="button-row">
           <Button disabled={busy} onClick={() => void connection("connect")}>

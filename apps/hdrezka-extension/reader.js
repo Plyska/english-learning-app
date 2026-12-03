@@ -1,4 +1,4 @@
-/* global chrome, document, window, Node, MutationObserver, ResizeObserver, requestAnimationFrame, cancelAnimationFrame, setTimeout, clearTimeout */
+/* global chrome, document, window, Node, MutationObserver, ResizeObserver, requestAnimationFrame, cancelAnimationFrame, setTimeout, clearTimeout, crypto */
 (() => {
   const selector = "#pjs_cdnplayer_subtitle";
 
@@ -61,6 +61,20 @@
     let previousLayout = "";
     let currentCue = "";
     let activeButton = null;
+    let saving = false;
+    function pausePlayer() {
+      for (
+        let parent = subtitle?.parentElement;
+        parent && parent !== document.body;
+        parent = parent.parentElement
+      ) {
+        const video = parent.querySelector("video");
+        if (video) {
+          video.pause();
+          return;
+        }
+      }
+    }
     function dismiss() {
       generation++;
       clearTimeout(timer);
@@ -83,6 +97,7 @@
     }
     function select(button) {
       if (activeButton === button) return;
+      pausePlayer();
       dismiss();
       activeButton = button;
       const version = generation;
@@ -147,9 +162,40 @@
         button.onpointerleave = button.onblur = () => {
           if (activeButton === button) dismiss();
         };
-        button.onclick = (event) => {
+        button.onclick = async (event) => {
           event.stopPropagation();
           select(button);
+          if (saving) return;
+          saving = true;
+          clearTimeout(timer);
+          generation++;
+          const version = generation;
+          const word = button.getAttribute("aria-label");
+          const cue = currentCue;
+          try {
+            show(button, "Зберігаємо…");
+            const translated = await chrome.runtime.sendMessage({
+              type: "translate",
+              word,
+              cue,
+            });
+            if (!translated.translation)
+              throw new Error(translated.error || "Переклад недоступний.");
+            const result = await chrome.runtime.sendMessage({
+              type: "save-card",
+              word,
+              cue,
+              translation: translated.translation,
+              id: crypto.randomUUID(),
+            });
+            if (result.error) throw new Error(result.error);
+            if (version === generation) show(button, "Додано до колекції");
+          } catch (error) {
+            if (version === generation)
+              show(button, error.message || "Не вдалося зберегти картку.");
+          } finally {
+            saving = false;
+          }
         };
         button.onkeydown = (event) => {
           if (event.key === "Escape") dismiss();

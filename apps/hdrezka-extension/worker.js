@@ -59,19 +59,28 @@ async function handle(message, sender) {
     return {};
   const active = await enabled(sender.tab.id);
   if (message.type === "status") return { enabled: active };
-  if (!active || message.type !== "translate") return {};
+  if (!active || !["translate", "save-card"].includes(message.type)) return {};
   const { code } = await chrome.storage.local.get("code");
   const parts = keyPattern.exec(code ?? "");
   if (!parts) throw new Error("Підключи розширення на сторінці «Субтитри».");
   const response = await fetch(
-    `http://127.0.0.1:${parts[1]}/api/subtitles/translate`,
+    `http://127.0.0.1:${parts[1]}/api/subtitles/${message.type === "translate" ? "translate" : "cards"}`,
     {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${parts[2]}`,
       },
-      body: JSON.stringify({ word: message.word, cue: message.cue }),
+      body: JSON.stringify(
+        message.type === "translate"
+          ? { word: message.word, cue: message.cue }
+          : {
+              word: message.word,
+              cue: message.cue,
+              translation: message.translation,
+              id: message.id,
+            },
+      ),
       redirect: "error",
       credentials: "omit",
       signal: AbortSignal.timeout(15000),
@@ -80,7 +89,7 @@ async function handle(message, sender) {
   const data = await response.json();
   if (!response.ok)
     throw new Error(data.error ?? "Не вдалося отримати переклад.");
-  return { translation: data.translation };
+  return data;
 }
 
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
