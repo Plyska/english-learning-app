@@ -62,7 +62,31 @@
     let currentCue = "";
     let activeButton = null;
     let saving = false;
+    let hoveredButton = null;
+    let focusedButton = null;
+    let pausedVideo = null;
+    let resumeTimer;
+    function clearPausedVideo() {
+      if (pausedVideo)
+        pausedVideo.removeEventListener("play", clearPausedVideo);
+      pausedVideo = null;
+    }
+    function resumePlayer() {
+      clearTimeout(resumeTimer);
+      const video = pausedVideo;
+      clearPausedVideo();
+      if (video?.isConnected && video.paused && !video.ended) {
+        void video.play().catch(() => {});
+      }
+    }
+    function scheduleResume() {
+      clearTimeout(resumeTimer);
+      resumeTimer = setTimeout(() => {
+        if (!hoveredButton && !focusedButton) resumePlayer();
+      }, 0);
+    }
     function pausePlayer() {
+      clearTimeout(resumeTimer);
       for (
         let parent = subtitle?.parentElement;
         parent && parent !== document.body;
@@ -70,7 +94,12 @@
       ) {
         const video = parent.querySelector("video");
         if (video) {
-          video.pause();
+          if (!video.paused) {
+            clearPausedVideo();
+            pausedVideo = video;
+            video.addEventListener("play", clearPausedVideo, { once: true });
+            video.pause();
+          }
           return;
         }
       }
@@ -97,7 +126,6 @@
     }
     function select(button) {
       if (activeButton === button) return;
-      pausePlayer();
       dismiss();
       activeButton = button;
       const version = generation;
@@ -133,6 +161,9 @@
           visibilityProperty: true,
         })
       ) {
+        hoveredButton = null;
+        focusedButton = null;
+        scheduleResume();
         host.remove();
         previousLayout = "";
         dismiss();
@@ -152,15 +183,35 @@
       previousLayout = layout;
       currentCue = cue;
       dismiss();
+      hoveredButton = null;
+      focusedButton = null;
+      scheduleResume();
       const buttons = words.map(({ word }, i) => {
         const [x, y, w, height] = bounds[i];
         const button = document.createElement("button");
         button.type = "button";
         button.setAttribute("aria-label", word);
         button.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${height}px`;
-        button.onpointerenter = button.onfocus = () => select(button);
-        button.onpointerleave = button.onblur = () => {
-          if (activeButton === button) dismiss();
+        button.onpointerenter = () => {
+          hoveredButton = button;
+          select(button);
+          pausePlayer();
+        };
+        button.onfocus = () => {
+          if (!button.matches(":focus-visible")) return;
+          focusedButton = button;
+          select(button);
+          pausePlayer();
+        };
+        button.onpointerleave = () => {
+          if (hoveredButton === button) hoveredButton = null;
+          if (activeButton === button && focusedButton !== button) dismiss();
+          scheduleResume();
+        };
+        button.onblur = () => {
+          if (focusedButton === button) focusedButton = null;
+          if (activeButton === button && hoveredButton !== button) dismiss();
+          scheduleResume();
         };
         button.onclick = async (event) => {
           event.stopPropagation();
@@ -260,6 +311,7 @@
       cancelAnimationFrame(frame);
       dismiss();
       host.remove();
+      resumePlayer();
     };
   }
 
