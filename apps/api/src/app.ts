@@ -7,6 +7,7 @@ import { progressRouter } from "./progress/routes.js";
 import { flashcardsRouter } from "./flashcards/routes.js";
 import { songLibraryRouter } from "./song-library/routes.js";
 import { songsRouter } from "./songs/routes.js";
+import { createSubtitleRouter } from "./subtitles/routes.js";
 
 export const app = express();
 
@@ -43,6 +44,7 @@ app.use("/api/song-library", songLibraryRouter);
 app.use("/api/collections", collectionsRouter);
 app.use("/api/flashcard-sessions", flashcardsRouter);
 app.use("/api/progress", progressRouter);
+app.use("/api/subtitles", createSubtitleRouter());
 app.use("/api", (_request, response) => {
   response.status(404).json({ error: "API route not found" });
 });
