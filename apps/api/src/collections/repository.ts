@@ -1,4 +1,5 @@
 import type { Pool, PoolClient } from "pg";
+import type { AnalysisCardSource } from "@english/contracts";
 
 export type Direction = "en-to-uk" | "uk-to-en";
 export type PartOfSpeech = "noun" | "adj" | "verb" | "phrase";
@@ -35,6 +36,7 @@ type CollectionRow = {
   card_count?: string;
 };
 type CardRow = {
+  song_sources?: AnalysisCardSource[];
   id: string;
   collection_id: string;
   english: string;
@@ -77,6 +79,7 @@ function cardFromRow(row: CardRow) {
     contentVersion: row.content_version,
     revision: row.revision,
     progress: row.progress,
+    songSources: row.song_sources ?? [],
   };
 }
 
@@ -99,7 +102,8 @@ export async function getCollection(pool: Pool, id: string) {
   );
   if (!collection.rows[0]) return null;
   const cards = await pool.query<CardRow>(
-    `SELECT c.*, COALESCE(jsonb_object_agg(p.direction, jsonb_build_object('stage',p.stage,'reviewCount',p.review_count))
+    `SELECT c.*, COALESCE((SELECT jsonb_agg(s.source ORDER BY s.analysis_id,s.item_id) FROM card_song_sources s WHERE s.card_id=c.id), '[]'::jsonb) AS song_sources,
+     COALESCE(jsonb_object_agg(p.direction, jsonb_build_object('stage',p.stage,'reviewCount',p.review_count))
        FILTER (WHERE p.direction IS NOT NULL), '{}'::jsonb) AS progress
      FROM cards c LEFT JOIN card_progress p ON p.card_id=c.id
      WHERE c.collection_id=$1 GROUP BY c.id ORDER BY lower(c.english), c.id`,

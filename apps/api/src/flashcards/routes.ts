@@ -31,13 +31,21 @@ const timeZone = z
       return false;
     }
   });
-const createSchema = z.strictObject({
-  id: uuid,
-  collectionId: uuid,
-  direction,
-  mode: z.enum(["cards", "written"]).default("cards"),
-  scope: z.enum(["all", "due"]).default("all"),
-});
+const createSchema = z
+  .strictObject({
+    id: uuid,
+    collectionId: uuid,
+    direction,
+    mode: z.enum(["cards", "written"]).default("cards"),
+    scope: z.enum(["all", "due"]).default("all"),
+    cardIds: z
+      .array(uuid)
+      .min(1)
+      .max(50)
+      .refine((ids) => new Set(ids).size === ids.length)
+      .optional(),
+  })
+  .refine((input) => !input.cardIds || input.scope === "all");
 const answerSchema = z.strictObject({
   cardId: uuid,
   round: z.number().int().positive(),
@@ -115,6 +123,7 @@ flashcardsRouter.post("/", async (req, res, next) => {
         data.data.direction,
         data.data.mode,
         data.data.scope,
+        data.data.cardIds,
       ),
     });
   } catch (e) {

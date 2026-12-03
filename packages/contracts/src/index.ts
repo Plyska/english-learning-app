@@ -1,5 +1,12 @@
 export type HealthResponse = { status: "ok" };
 
+export type {
+  AnalysisCardSource,
+  AnalysisCardDraft,
+  AnalysisCardBatch,
+  AnalysisCardBatchResult,
+} from "./analysis-cards.js";
+
 export type WordSource =
   | { kind: "manual" }
   | { kind: "lesson"; lessonId: string; page: number }

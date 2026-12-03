@@ -7,6 +7,11 @@ import {
 import { z } from "zod";
 import { getDatabasePool } from "../db/pool.js";
 import { analysisSchema } from "../song-analysis.js";
+import { batchSchema } from "../analysis-cards/schemas.js";
+import {
+  AnalysisCardsError,
+  saveAnalysisCards,
+} from "../analysis-cards/repository.js";
 import {
   LibraryError,
   attachAnalysis,
@@ -210,9 +215,48 @@ songLibraryRouter.post("/:id/analyses", async (req, res, next) => {
     next(e);
   }
 });
+songLibraryRouter.post(
+  "/:id/analyses/:analysisId/card-batches",
+  async (req, res, next) => {
+    const songId = uuid.safeParse(req.params.id);
+    const analysisId = uuid.safeParse(req.params.analysisId);
+    const body = batchSchema.safeParse(req.body);
+    if (!songId.success || !analysisId.success || !body.success) {
+      res.status(400).json({ error: "Перевір поля карток і вибір колекції." });
+      return;
+    }
+    try {
+      const result = await saveAnalysisCards(
+        db(),
+        songId.data,
+        analysisId.data,
+        body.data,
+      );
+      res.status(result.replayed ? 200 : 201).json(result);
+    } catch (error) {
+      next(error);
+    }
+  },
+);
 songLibraryRouter.use(
   (error: unknown, _req: Request, res: Response, next: NextFunction) => {
     void next;
+    if (error instanceof AnalysisCardsError) {
+      const messages = {
+        missing: "Колекція, розбір або його початковий текст недоступні.",
+        item: "Вибраний елемент не належить до цього розбору.",
+        duplicate:
+          "У колекції вже є цей вираз. Перевір дублікати й вибери дію.",
+        stale: "Колекція або картка змінилася. Онови перевірку дублікатів.",
+        request_conflict: "Цей запит уже зберіг інший набір карток.",
+      };
+      res
+        .status(
+          error.code === "missing" ? 404 : error.code === "item" ? 400 : 409,
+        )
+        .json({ error: messages[error.code], code: error.code });
+      return;
+    }
     if (error instanceof LibraryError) {
       const messages = {
         missing: "Пісню не знайдено.",

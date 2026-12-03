@@ -342,6 +342,47 @@ function StoredCollection({ id }: { id: string }) {
                       {card.exampleEn}
                     </span>
                   )}
+                  {!!card.songSources?.length && (
+                    <details className="mt-3 text-sm">
+                      <summary className="cursor-pointer font-medium">
+                        Джерела з пісень ({card.songSources.length})
+                      </summary>
+                      <div className="mt-2 grid gap-3">
+                        {card.songSources.map((source) => (
+                          <div
+                            key={`${source.analysisId}:${source.itemId}`}
+                            className="border-l-2 border-border pl-3"
+                          >
+                            <Link
+                              className="font-medium text-primary underline underline-offset-2"
+                              to={`/songs/${source.songId}`}
+                            >
+                              {source.title || "Пісня без назви"}
+                              {source.artist ? ` · ${source.artist}` : ""}
+                            </Link>
+                            <p lang="en" className="mt-1 whitespace-pre-wrap">
+                              {source.quote}
+                            </p>
+                            {source.exampleEn && (
+                              <p lang="en" className="mt-2 whitespace-pre-wrap">
+                                {source.exampleEn}
+                              </p>
+                            )}
+                            {source.exampleUk && (
+                              <p className="whitespace-pre-wrap">
+                                {source.exampleUk}
+                              </p>
+                            )}
+                            {source.note && (
+                              <p className="mt-2 whitespace-pre-wrap text-muted-foreground">
+                                {source.note}
+                              </p>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </details>
+                  )}
                 </div>
                 <div className="flex shrink-0 items-start">
                   <div className="flex shrink-0 items-start gap-2">

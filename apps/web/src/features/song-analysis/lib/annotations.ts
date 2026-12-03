@@ -1,6 +1,7 @@
 import type { SongAnalysis } from "../api/analyze";
 
 export type Annotation = {
+  itemId: string;
   quote: string;
   category: "vocabulary" | "grammar" | "subtext";
   title: string;
@@ -11,21 +12,24 @@ export type Annotation = {
 
 export function getAnnotations(analysis: SongAnalysis): Annotation[] {
   return [
-    ...analysis.vocabulary.map((item) => ({
+    ...analysis.vocabulary.map((item, index) => ({
+      itemId: `vocabulary:${index}`,
       quote: item.quote,
       category: "vocabulary" as const,
       title: `${item.expression} — ${item.meaningUk}`,
       explanation: item.explanationUk,
       example: item.exampleEn,
     })),
-    ...analysis.grammar.map((item) => ({
+    ...analysis.grammar.map((item, index) => ({
+      itemId: `grammar:${index}`,
       quote: item.quote,
       category: "grammar" as const,
       title: item.construction,
       explanation: item.explanationUk,
       example: item.exampleEn,
     })),
-    ...analysis.subtext.map((item) => ({
+    ...analysis.subtext.map((item, index) => ({
+      itemId: `subtext:${index}`,
       quote: item.quote,
       category: "subtext" as const,
       title: "Можливе значення",
