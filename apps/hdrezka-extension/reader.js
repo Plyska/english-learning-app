@@ -80,6 +80,23 @@
     savePhrase.setAttribute("aria-label", "Додати до колекції");
     panel.append(phraseTranslation, savePhrase);
     shadow.append(css, targets, hint, panel);
+    const toastHost = document.createElement("div");
+    toastHost.style.cssText =
+      "all:initial!important;position:fixed!important;top:24px!important;right:24px!important;z-index:2147483647!important;pointer-events:none!important";
+    const toastShadow = toastHost.attachShadow({ mode: "closed" });
+    const toastStyle = document.createElement("style");
+    toastStyle.textContent = `
+      .toast { display:flex; align-items:center; gap:10px; padding:10px 14px; border:1px solid rgba(148,220,171,.22); border-radius:10px; background:rgba(25,34,29,.95); color:#f3fff5; box-shadow:0 6px 24px #0005; font:500 14px/1.35 system-ui,sans-serif; animation:toast-in .22s ease-out both; }
+      .check { display:grid; place-items:center; flex:none; width:24px; height:24px; border-radius:50%; background:rgba(94,210,130,.18); color:#79e59a; }
+      .check::after { content:""; width:10px; height:6px; border-left:2px solid currentColor; border-bottom:2px solid currentColor; transform:translateY(-1px) rotate(-45deg); animation:check-in .3s ease-out both; }
+      @keyframes toast-in { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:translateY(0); } }
+      @keyframes check-in { from { opacity:0; transform:translateY(-1px) rotate(-45deg) scale(.5); } to { opacity:1; transform:translateY(-1px) rotate(-45deg) scale(1); } }
+      @media (prefers-reduced-motion: reduce) { .toast, .check::after { animation:none; } }
+    `;
+    const toastStatus = document.createElement("div");
+    toastStatus.setAttribute("role", "status");
+    toastStatus.setAttribute("aria-live", "polite");
+    toastShadow.append(toastStyle, toastStatus);
     let subtitle = null;
     let frame = 0;
     let generation = 0;
@@ -96,6 +113,33 @@
     let drag = null;
     let phraseOpen = false;
     let suppressClick = false;
+    let toastTimer;
+    let stopped = false;
+    function showSaved() {
+      if (stopped) return;
+      const parent = document.fullscreenElement || document.body;
+      if (!parent) return;
+      if (toastHost.parentNode !== parent) parent.append(toastHost);
+      clearTimeout(toastTimer);
+      const toast = document.createElement("div");
+      toast.className = "toast";
+      const check = document.createElement("span");
+      check.className = "check";
+      check.setAttribute("aria-hidden", "true");
+      const message = document.createElement("span");
+      message.textContent = "Додано до колекції";
+      toast.append(check, message);
+      toastStatus.replaceChildren(toast);
+      toastTimer = setTimeout(() => {
+        toastStatus.replaceChildren();
+        toastHost.remove();
+      }, 2400);
+    }
+    function moveToast() {
+      if (!toastHost.isConnected) return;
+      const parent = document.fullscreenElement || document.body;
+      if (parent && toastHost.parentNode !== parent) parent.append(toastHost);
+    }
     function clearPausedVideo() {
       if (pausedVideo)
         pausedVideo.removeEventListener("play", clearPausedVideo);
@@ -223,6 +267,7 @@
             id,
           });
           if (result.error) throw new Error(result.error);
+          showSaved();
           if (version === generation && phraseOpen) {
             closePanel();
             resumePlayer();
@@ -285,6 +330,7 @@
                 id,
               });
               if (saved.error) throw new Error(saved.error);
+              showSaved();
               if (version === generation) {
                 dismiss();
                 resumePlayer();
@@ -535,6 +581,7 @@
     });
     attach();
     document.addEventListener("fullscreenchange", schedule);
+    document.addEventListener("fullscreenchange", moveToast);
     document.addEventListener("pointermove", moveSelection, true);
     document.addEventListener("pointerup", endSelection, true);
     document.addEventListener("pointercancel", endSelection, true);
@@ -543,10 +590,14 @@
     window.addEventListener("resize", schedule);
     window.addEventListener("scroll", schedule, true);
     return () => {
+      stopped = true;
+      clearTimeout(toastTimer);
+      toastHost.remove();
       changes.disconnect();
       size.disconnect();
       playerChanges.disconnect();
       document.removeEventListener("fullscreenchange", schedule);
+      document.removeEventListener("fullscreenchange", moveToast);
       document.removeEventListener("pointermove", moveSelection, true);
       document.removeEventListener("pointerup", endSelection, true);
       document.removeEventListener("pointercancel", endSelection, true);
