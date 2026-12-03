@@ -98,7 +98,7 @@ export function SubtitlesPage() {
             onChange={(event) => setCollectionId(event.target.value)}
             disabled={!settingsReady}
           >
-            <option value="">Обери колекцію</option>
+            <option value="">За замовчуванням — Слова з субтитрів</option>
             {collections.map((collection) => (
               <option key={collection.id} value={collection.id}>
                 {collection.title}
@@ -106,6 +106,9 @@ export function SubtitlesPage() {
             ))}
           </select>
         </label>
+        <p className="text-sm text-muted-foreground">
+          Колекція за замовчуванням створиться під час першого збереження.
+        </p>
         <label className="grid gap-2">
           Що зберігати
           <select

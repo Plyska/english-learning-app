@@ -3,7 +3,8 @@ import { Router } from "express";
 import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
 import { getDatabasePool } from "../db/pool.js";
-import { createCard, ConflictError } from "../collections/repository.js";
+import { ConflictError } from "../collections/repository.js";
+import { saveSubtitleCard } from "./repository.js";
 
 const input = z
   .strictObject({
@@ -125,38 +126,7 @@ export function createSubtitleRouter(translate: Translate = translateWord) {
     try {
       const pool = getDatabasePool();
       if (!pool) throw new Error("Database not configured");
-      const result = await pool.query<{
-        collection_id: string | null;
-        include_cue: boolean;
-      }>(
-        "SELECT collection_id, include_cue FROM subtitle_settings WHERE singleton = true",
-      );
-      const current = result.rows[0];
-      if (!current?.collection_id) {
-        res
-          .status(400)
-          .json({ error: "Обери колекцію на сторінці «Субтитри»." });
-        return;
-      }
-      const saved = await createCard(
-        pool,
-        current.collection_id,
-        body.data.id,
-        {
-          english: body.data.word,
-          ukrainian: body.data.translation,
-          acceptedAnswers: { english: [], ukrainian: [] },
-          exampleEn: current.include_cue ? body.data.cue : "",
-          exampleUk: "",
-          note: "",
-          tags: [],
-        },
-        false,
-      );
-      if (!saved) {
-        res.status(404).json({ error: "Колекцію не знайдено." });
-        return;
-      }
+      const saved = await saveSubtitleCard(pool, body.data);
       res.json({ created: saved.created });
     } catch (error) {
       if (error instanceof ConflictError && error.kind === "duplicate") {
