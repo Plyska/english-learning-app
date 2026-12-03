@@ -50,7 +50,8 @@
       .translation { position:absolute; display:flex; align-items:center; gap:.7rem; box-sizing:border-box; max-width:min(24rem,96%); width:max-content; padding:.4rem .45rem .4rem .75rem; border-radius:8px; background:#221d24; color:white; box-shadow:0 2px 8px #0006; font:500 16px/1.4 system-ui,sans-serif; pointer-events:auto; overflow-wrap:anywhere; }
       .translation[hidden] { display:none; }
       .translation p { margin:0; white-space:pre-wrap; min-width:0; }
-      .translation .add { flex:none; display:grid; place-items:center; width:32px; height:32px; padding:0; border:0; border-radius:6px; background:#ffe98a; color:#221d24; font:500 24px/1 system-ui,sans-serif; cursor:pointer; }
+      .translation .add { flex:none; align-self:center; display:flex; align-items:center; justify-content:center; width:32px; height:32px; padding:0; border:0; border-radius:6px; background:rgba(255,255,255,.08); color:rgba(255,255,255,.65); font:400 22px/1 system-ui,sans-serif; cursor:pointer; }
+      .translation .add:not(:disabled):hover { background:rgba(255,255,255,.16); color:rgba(255,255,255,.9); }
       .translation .add:disabled { opacity:.45; cursor:default; }
       .translation .add:focus-visible { outline:2px solid white; outline-offset:2px; }
     `;
