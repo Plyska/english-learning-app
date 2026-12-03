@@ -47,11 +47,12 @@
     css.textContent = `
       .word { position:absolute; margin:0; border:0; border-radius:3px; padding:0; background:transparent; color:transparent; cursor:help; pointer-events:auto; }
       .word:hover,.word:focus-visible,.word.selected { background:rgba(255,230,145,.35); outline:2px solid #ffe98a; }
-      .translation { position:absolute; display:flex; align-items:center; gap:.7rem; box-sizing:border-box; max-width:min(24rem,96%); width:max-content; padding:.4rem .45rem .4rem .75rem; border-radius:8px; background:#221d24; color:white; box-shadow:0 2px 8px #0006; font:500 16px/1.4 system-ui,sans-serif; pointer-events:auto; overflow-wrap:anywhere; }
+      .translation { position:absolute; display:flex; align-items:center; gap:.35rem; box-sizing:border-box; max-width:min(24rem,96%); width:max-content; padding:.4rem .45rem .4rem .75rem; border-radius:8px; background:#221d24; color:white; box-shadow:0 2px 8px #0006; font:500 16px/1.4 system-ui,sans-serif; pointer-events:auto; overflow-wrap:anywhere; }
       .translation[hidden] { display:none; }
-      .translation p { margin:0; white-space:pre-wrap; min-width:0; }
-      .translation .add { flex:none; align-self:center; display:flex; align-items:center; justify-content:center; width:32px; height:32px; padding:0; border:0; border-radius:6px; background:rgba(255,255,255,.08); color:rgba(255,255,255,.65); font:400 22px/1 system-ui,sans-serif; cursor:pointer; }
-      .translation .add:not(:disabled):hover { background:rgba(255,255,255,.16); color:rgba(255,255,255,.9); }
+      .translation p { margin:0; padding-right:.75rem; border-right:1px solid rgba(255,255,255,.2); white-space:pre-wrap; min-width:0; }
+      .translation .add { flex:none; align-self:center; display:flex; align-items:center; justify-content:center; width:32px; height:32px; padding:0; border:0; background:transparent; color:rgba(255,255,255,.65); cursor:pointer; }
+      .translation .add::before { content:""; width:14px; height:14px; background:linear-gradient(currentColor,currentColor) center / 14px 1.5px no-repeat, linear-gradient(currentColor,currentColor) center / 1.5px 14px no-repeat; }
+      .translation .add:not(:disabled):hover { color:rgba(255,255,255,.95); }
       .translation .add:disabled { opacity:.45; cursor:default; }
       .translation .add:focus-visible { outline:2px solid white; outline-offset:2px; }
     `;
@@ -64,7 +65,6 @@
     const saveWord = document.createElement("button");
     saveWord.className = "add";
     saveWord.type = "button";
-    saveWord.textContent = "+";
     saveWord.setAttribute("aria-label", "Додати до колекції");
     hint.append(hintText, saveWord);
     const panel = document.createElement("div");
@@ -77,7 +77,6 @@
     const savePhrase = document.createElement("button");
     savePhrase.className = "add";
     savePhrase.type = "button";
-    savePhrase.textContent = "+";
     savePhrase.setAttribute("aria-label", "Додати до колекції");
     panel.append(phraseTranslation, savePhrase);
     shadow.append(css, targets, hint, panel);
