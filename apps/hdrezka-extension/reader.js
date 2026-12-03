@@ -31,7 +31,8 @@
       const rects = Array.from(range.getClientRects()).filter(
         (r) => r.width && r.height,
       );
-      for (const rect of rects) words.push({ word: match[0], rect });
+      for (const rect of rects)
+        words.push({ word: match[0], rect, start, end });
     }
     return { cue, words };
   }
@@ -44,16 +45,35 @@
     const shadow = host.attachShadow({ mode: "closed" });
     const css = document.createElement("style");
     css.textContent = `
-      button { position:absolute; margin:0; border:0; border-radius:3px; padding:0; background:transparent; color:transparent; cursor:help; pointer-events:auto; }
-      button:hover,button:focus-visible { background:rgba(255,230,145,.24); outline:2px solid #ffe98a; }
+      .word { position:absolute; margin:0; border:0; border-radius:3px; padding:0; background:transparent; color:transparent; cursor:help; pointer-events:auto; }
+      .word:hover,.word:focus-visible,.word.selected { background:rgba(255,230,145,.35); outline:2px solid #ffe98a; }
       output { position:absolute; display:block; box-sizing:border-box; max-width:min(23rem,96%); width:max-content; padding:.45rem .7rem; border-radius:6px; background:#221d24; color:white; box-shadow:0 2px 8px #0006; font:500 16px/1.35 system-ui,sans-serif; overflow-wrap:anywhere; }
       output[hidden] {display:none;}
+      .phrase { position:absolute; box-sizing:border-box; width:min(24rem,96%); padding:.75rem; border-radius:8px; background:#221d24; color:white; box-shadow:0 2px 8px #0006; font:500 16px/1.4 system-ui,sans-serif; pointer-events:auto; overflow-wrap:anywhere; }
+      .phrase[hidden] { display:none; }
+      .phrase button { cursor:pointer; padding:.4rem .6rem; margin:.5rem .4rem 0 0; border:0; border-radius:4px; font:inherit; }
+      .phrase p { margin:0 0 .4rem; white-space:pre-wrap; }
     `;
     const targets = document.createElement("div");
     const hint = document.createElement("output");
     hint.hidden = true;
     hint.setAttribute("aria-live", "polite");
-    shadow.append(css, targets, hint);
+    const panel = document.createElement("div");
+    panel.className = "phrase";
+    panel.hidden = true;
+    panel.setAttribute("role", "dialog");
+    panel.setAttribute("aria-label", "Переклад фрази");
+    const phraseText = document.createElement("p");
+    const phraseTranslation = document.createElement("p");
+    phraseTranslation.setAttribute("aria-live", "polite");
+    const savePhrase = document.createElement("button");
+    savePhrase.type = "button";
+    savePhrase.textContent = "Додати до колекції";
+    const closePhrase = document.createElement("button");
+    closePhrase.type = "button";
+    closePhrase.textContent = "Закрити";
+    panel.append(phraseText, phraseTranslation, savePhrase, closePhrase);
+    shadow.append(css, targets, hint, panel);
     let subtitle = null;
     let frame = 0;
     let generation = 0;
@@ -66,6 +86,9 @@
     let focusedButton = null;
     let pausedVideo = null;
     let resumeTimer;
+    let drag = null;
+    let phraseOpen = false;
+    let suppressClick = false;
     function clearPausedVideo() {
       if (pausedVideo)
         pausedVideo.removeEventListener("play", clearPausedVideo);
@@ -82,7 +105,8 @@
     function scheduleResume() {
       clearTimeout(resumeTimer);
       resumeTimer = setTimeout(() => {
-        if (!hoveredButton && !focusedButton) resumePlayer();
+        if (!hoveredButton && !focusedButton && !drag && !phraseOpen)
+          resumePlayer();
       }, 0);
     }
     function pausePlayer() {
@@ -110,6 +134,92 @@
       activeButton = null;
       hint.hidden = true;
     }
+    function clearSelection() {
+      for (const button of targets.querySelectorAll(".selected"))
+        button.classList.remove("selected");
+    }
+    function closePanel() {
+      if (!phraseOpen) return;
+      phraseOpen = false;
+      panel.hidden = true;
+      clearSelection();
+      dismiss();
+      scheduleResume();
+    }
+    closePhrase.onclick = closePanel;
+    function highlightSelection() {
+      if (!drag) return;
+      const start = Math.min(drag.start, drag.end);
+      const end = Math.max(drag.start, drag.end);
+      for (const [index, button] of Array.from(targets.children).entries())
+        button.classList.toggle("selected", index >= start && index <= end);
+    }
+    async function openPhrase(first, last, words, cue) {
+      dismiss();
+      phraseOpen = true;
+      const version = generation;
+      const word = cue.slice(words[first].start, words[last].end).trim();
+      const anchor = targets.children[first].getBoundingClientRect();
+      const bounds = host.getBoundingClientRect();
+      phraseText.textContent = word;
+      phraseTranslation.textContent = "Перекладаємо…";
+      savePhrase.disabled = true;
+      panel.hidden = false;
+      panel.style.left =
+        Math.max(
+          0,
+          Math.min(anchor.left - bounds.left, bounds.width - panel.offsetWidth),
+        ) + "px";
+      const top = anchor.top - bounds.top - panel.offsetHeight - 8;
+      panel.style.top =
+        (top < 0
+          ? Math.min(
+              bounds.height - panel.offsetHeight,
+              anchor.bottom - bounds.top + 8,
+            )
+          : top) + "px";
+      let translation = "";
+      try {
+        const result = await chrome.runtime.sendMessage({
+          type: "translate",
+          word,
+          cue,
+        });
+        if (!result.translation)
+          throw new Error(result.error || "Переклад недоступний.");
+        translation = result.translation;
+        if (version !== generation || !phraseOpen) return;
+        phraseTranslation.textContent = translation;
+        savePhrase.disabled = false;
+      } catch (error) {
+        if (version === generation && phraseOpen)
+          phraseTranslation.textContent =
+            error.message || "Переклад недоступний.";
+      }
+      const id = crypto.randomUUID();
+      savePhrase.onclick = async () => {
+        savePhrase.disabled = true;
+        try {
+          const result = await chrome.runtime.sendMessage({
+            type: "save-card",
+            word,
+            cue,
+            translation,
+            id,
+          });
+          if (result.error) throw new Error(result.error);
+          if (version === generation && phraseOpen) {
+            phraseTranslation.textContent = "Додано до колекції";
+          }
+        } catch (error) {
+          if (version === generation && phraseOpen) {
+            phraseTranslation.textContent =
+              error.message || "Не вдалося зберегти картку.";
+            savePhrase.disabled = false;
+          }
+        }
+      };
+    }
     function show(button, message) {
       const r = button.getBoundingClientRect(),
         h = host.getBoundingClientRect();
@@ -125,6 +235,7 @@
           : top) + "px";
     }
     function select(button) {
+      if (drag || phraseOpen) return;
       if (activeButton === button) return;
       dismiss();
       activeButton = button;
@@ -161,6 +272,8 @@
           visibilityProperty: true,
         })
       ) {
+        drag = null;
+        closePanel();
         hoveredButton = null;
         focusedButton = null;
         scheduleResume();
@@ -182,6 +295,8 @@
       if (layout === previousLayout) return;
       previousLayout = layout;
       currentCue = cue;
+      drag = null;
+      closePanel();
       dismiss();
       hoveredButton = null;
       focusedButton = null;
@@ -189,6 +304,7 @@
       const buttons = words.map(({ word }, i) => {
         const [x, y, w, height] = bounds[i];
         const button = document.createElement("button");
+        button.className = "word";
         button.type = "button";
         button.setAttribute("aria-label", word);
         button.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${height}px`;
@@ -205,16 +321,44 @@
         };
         button.onpointerleave = () => {
           if (hoveredButton === button) hoveredButton = null;
-          if (activeButton === button && focusedButton !== button) dismiss();
+          if (
+            !drag &&
+            !phraseOpen &&
+            activeButton === button &&
+            focusedButton !== button
+          )
+            dismiss();
           scheduleResume();
         };
         button.onblur = () => {
           if (focusedButton === button) focusedButton = null;
-          if (activeButton === button && hoveredButton !== button) dismiss();
+          if (
+            !drag &&
+            !phraseOpen &&
+            activeButton === button &&
+            hoveredButton !== button
+          )
+            dismiss();
           scheduleResume();
+        };
+        button.onpointerdown = (event) => {
+          if (event.button !== 0 || !event.isPrimary) return;
+          event.preventDefault();
+          event.stopPropagation();
+          closePanel();
+          dismiss();
+          pausePlayer();
+          drag = {
+            start: i,
+            end: i,
+            words,
+            cue: currentCue,
+            pointerId: event.pointerId,
+          };
         };
         button.onclick = async (event) => {
           event.stopPropagation();
+          if (suppressClick || phraseOpen) return;
           select(button);
           if (saving) return;
           saving = true;
@@ -254,6 +398,49 @@
         return button;
       });
       targets.replaceChildren(...buttons);
+    }
+    function moveSelection(event) {
+      if (!drag || event.pointerId !== drag.pointerId) return;
+      const buttons = Array.from(targets.children);
+      const index = buttons.findIndex((button) => {
+        const rect = button.getBoundingClientRect();
+        return (
+          event.clientX >= rect.left &&
+          event.clientX <= rect.right &&
+          event.clientY >= rect.top &&
+          event.clientY <= rect.bottom
+        );
+      });
+      if (index >= 0 && index !== drag.end) {
+        drag.end = index;
+        highlightSelection();
+      }
+    }
+    function endSelection(event) {
+      if (!drag || event.pointerId !== drag.pointerId) return;
+      const selected = drag;
+      drag = null;
+      const first = Math.min(selected.start, selected.end);
+      const last = Math.max(selected.start, selected.end);
+      if (
+        event.type !== "pointercancel" &&
+        selected.words[first].start !== selected.words[last].start
+      ) {
+        suppressClick = true;
+        setTimeout(() => {
+          suppressClick = false;
+        }, 0);
+        void openPhrase(first, last, selected.words, selected.cue);
+      } else {
+        clearSelection();
+        scheduleResume();
+      }
+    }
+    function dismissOutside(event) {
+      if (phraseOpen && !event.composedPath().includes(host)) closePanel();
+    }
+    function dismissOnEscape(event) {
+      if (event.key === "Escape" && phraseOpen) closePanel();
     }
     function schedule() {
       if (!frame) frame = requestAnimationFrame(render);
@@ -299,6 +486,11 @@
     });
     attach();
     document.addEventListener("fullscreenchange", schedule);
+    document.addEventListener("pointermove", moveSelection, true);
+    document.addEventListener("pointerup", endSelection, true);
+    document.addEventListener("pointercancel", endSelection, true);
+    document.addEventListener("pointerdown", dismissOutside, true);
+    document.addEventListener("keydown", dismissOnEscape, true);
     window.addEventListener("resize", schedule);
     window.addEventListener("scroll", schedule, true);
     return () => {
@@ -306,6 +498,11 @@
       size.disconnect();
       playerChanges.disconnect();
       document.removeEventListener("fullscreenchange", schedule);
+      document.removeEventListener("pointermove", moveSelection, true);
+      document.removeEventListener("pointerup", endSelection, true);
+      document.removeEventListener("pointercancel", endSelection, true);
+      document.removeEventListener("pointerdown", dismissOutside, true);
+      document.removeEventListener("keydown", dismissOnEscape, true);
       window.removeEventListener("resize", schedule);
       window.removeEventListener("scroll", schedule, true);
       cancelAnimationFrame(frame);

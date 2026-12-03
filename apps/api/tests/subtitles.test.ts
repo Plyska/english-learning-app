@@ -63,7 +63,22 @@ test("subtitle lookup uses a revocable translation-only code and a context-speci
     (await post("translate", { word: "missing", cue: first.cue }, auth)).status,
     400,
   );
-  assert.deepEqual(calls, [first.cue, "My back hurts."]);
+  assert.equal(
+    (
+      await post(
+        "translate",
+        { word: "back soon.\nDon't worry", cue: first.cue },
+        auth,
+      )
+    ).status,
+    200,
+  );
+  assert.equal(
+    (await post("translate", { word: "back missing", cue: first.cue }, auth))
+      .status,
+    400,
+  );
+  assert.deepEqual(calls, [first.cue, "My back hurts.", first.cue]);
   await post("connection", { action: "revoke" }, page);
   assert.equal((await post("translate", first, auth)).status, 401);
 });

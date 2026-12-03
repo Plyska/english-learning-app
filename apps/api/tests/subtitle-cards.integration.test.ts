@@ -105,6 +105,24 @@ test(
           base + "/cards",
           json(
             "POST",
+            {
+              ...card,
+              id: randomUUID(),
+              word: "will be back",
+              translation: "повернеться",
+            },
+            auth,
+          ),
+        )
+      ).status,
+      200,
+    );
+    assert.equal(
+      (
+        await fetch(
+          base + "/cards",
+          json(
+            "POST",
             { ...card, id: randomUUID(), word: "soon", translation: "скоро" },
             auth,
           ),
@@ -119,6 +137,7 @@ test(
     assert.deepEqual(rows.rows, [
       { english: "back", example_en: card.cue },
       { english: "soon", example_en: "" },
+      { english: "will be back", example_en: "" },
     ]);
     await pool.query("DELETE FROM collections WHERE id = $1", [collectionId]);
     assert.deepEqual(await (await fetch(base + "/settings")).json(), {
