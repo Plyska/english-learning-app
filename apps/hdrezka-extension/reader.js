@@ -47,32 +47,38 @@
     css.textContent = `
       .word { position:absolute; margin:0; border:0; border-radius:3px; padding:0; background:transparent; color:transparent; cursor:help; pointer-events:auto; }
       .word:hover,.word:focus-visible,.word.selected { background:rgba(255,230,145,.35); outline:2px solid #ffe98a; }
-      output { position:absolute; display:block; box-sizing:border-box; max-width:min(23rem,96%); width:max-content; padding:.45rem .7rem; border-radius:6px; background:#221d24; color:white; box-shadow:0 2px 8px #0006; font:500 16px/1.35 system-ui,sans-serif; overflow-wrap:anywhere; }
-      output[hidden] {display:none;}
-      .phrase { position:absolute; box-sizing:border-box; width:min(24rem,96%); padding:.75rem; border-radius:8px; background:#221d24; color:white; box-shadow:0 2px 8px #0006; font:500 16px/1.4 system-ui,sans-serif; pointer-events:auto; overflow-wrap:anywhere; }
-      .phrase[hidden] { display:none; }
-      .phrase button { cursor:pointer; padding:.4rem .6rem; margin:.5rem .4rem 0 0; border:0; border-radius:4px; font:inherit; }
-      .phrase p { margin:0 0 .4rem; white-space:pre-wrap; }
+      .translation { position:absolute; display:flex; align-items:center; gap:.7rem; box-sizing:border-box; max-width:min(24rem,96%); width:max-content; padding:.4rem .45rem .4rem .75rem; border-radius:8px; background:#221d24; color:white; box-shadow:0 2px 8px #0006; font:500 16px/1.4 system-ui,sans-serif; pointer-events:auto; overflow-wrap:anywhere; }
+      .translation[hidden] { display:none; }
+      .translation p { margin:0; white-space:pre-wrap; min-width:0; }
+      .translation .add { flex:none; display:grid; place-items:center; width:32px; height:32px; padding:0; border:0; border-radius:6px; background:#ffe98a; color:#221d24; font:500 24px/1 system-ui,sans-serif; cursor:pointer; }
+      .translation .add:disabled { opacity:.45; cursor:default; }
+      .translation .add:focus-visible { outline:2px solid white; outline-offset:2px; }
     `;
     const targets = document.createElement("div");
-    const hint = document.createElement("output");
+    const hint = document.createElement("div");
+    hint.className = "translation";
     hint.hidden = true;
-    hint.setAttribute("aria-live", "polite");
+    const hintText = document.createElement("p");
+    hintText.setAttribute("aria-live", "polite");
+    const saveWord = document.createElement("button");
+    saveWord.className = "add";
+    saveWord.type = "button";
+    saveWord.textContent = "+";
+    saveWord.setAttribute("aria-label", "Додати до колекції");
+    hint.append(hintText, saveWord);
     const panel = document.createElement("div");
-    panel.className = "phrase";
+    panel.className = "translation";
     panel.hidden = true;
     panel.setAttribute("role", "dialog");
     panel.setAttribute("aria-label", "Переклад фрази");
-    const phraseText = document.createElement("p");
     const phraseTranslation = document.createElement("p");
     phraseTranslation.setAttribute("aria-live", "polite");
     const savePhrase = document.createElement("button");
+    savePhrase.className = "add";
     savePhrase.type = "button";
-    savePhrase.textContent = "Додати до колекції";
-    const closePhrase = document.createElement("button");
-    closePhrase.type = "button";
-    closePhrase.textContent = "Закрити";
-    panel.append(phraseText, phraseTranslation, savePhrase, closePhrase);
+    savePhrase.textContent = "+";
+    savePhrase.setAttribute("aria-label", "Додати до колекції");
+    panel.append(phraseTranslation, savePhrase);
     shadow.append(css, targets, hint, panel);
     let subtitle = null;
     let frame = 0;
@@ -81,7 +87,8 @@
     let previousLayout = "";
     let currentCue = "";
     let activeButton = null;
-    let saving = false;
+    let hintEngaged = false;
+    let hintLeaveTimer;
     let hoveredButton = null;
     let focusedButton = null;
     let pausedVideo = null;
@@ -105,7 +112,14 @@
     function scheduleResume() {
       clearTimeout(resumeTimer);
       resumeTimer = setTimeout(() => {
-        if (!hoveredButton && !focusedButton && !drag && !phraseOpen)
+        if (
+          !hoveredButton &&
+          !focusedButton &&
+          !hintEngaged &&
+          !hintLeaveTimer &&
+          !drag &&
+          !phraseOpen
+        )
           resumePlayer();
       }, 0);
     }
@@ -131,6 +145,9 @@
     function dismiss() {
       generation++;
       clearTimeout(timer);
+      clearTimeout(hintLeaveTimer);
+      hintLeaveTimer = undefined;
+      hintEngaged = false;
       activeButton = null;
       hint.hidden = true;
     }
@@ -146,7 +163,6 @@
       dismiss();
       scheduleResume();
     }
-    closePhrase.onclick = closePanel;
     function highlightSelection() {
       if (!drag) return;
       const start = Math.min(drag.start, drag.end);
@@ -161,7 +177,6 @@
       const word = cue.slice(words[first].start, words[last].end).trim();
       const anchor = targets.children[first].getBoundingClientRect();
       const bounds = host.getBoundingClientRect();
-      phraseText.textContent = word;
       phraseTranslation.textContent = "Перекладаємо…";
       savePhrase.disabled = true;
       panel.hidden = false;
@@ -209,7 +224,8 @@
           });
           if (result.error) throw new Error(result.error);
           if (version === generation && phraseOpen) {
-            phraseTranslation.textContent = "Додано до колекції";
+            closePanel();
+            resumePlayer();
           }
         } catch (error) {
           if (version === generation && phraseOpen) {
@@ -223,7 +239,7 @@
     function show(button, message) {
       const r = button.getBoundingClientRect(),
         h = host.getBoundingClientRect();
-      hint.textContent = message;
+      hintText.textContent = message;
       hint.hidden = false;
       hint.style.left =
         Math.max(0, Math.min(r.left - h.left, h.width - hint.offsetWidth)) +
@@ -242,24 +258,82 @@
       const version = generation;
       const word = button.getAttribute("aria-label"),
         cue = currentCue;
+      const id = crypto.randomUUID();
+      saveWord.disabled = true;
       timer = setTimeout(async () => {
         if (version !== generation) return;
         show(button, "Перекладаємо…");
-        let text;
         try {
           const result = await chrome.runtime.sendMessage({
             type: "translate",
             word,
             cue,
           });
-          text =
-            result?.translation || result?.error || "Переклад недоступний.";
-        } catch {
-          text = "Онови вкладку й підключи розширення ще раз.";
+          if (!result?.translation)
+            throw new Error(result?.error || "Переклад недоступний.");
+          if (version !== generation) return;
+          show(button, result.translation);
+          saveWord.disabled = false;
+          saveWord.onclick = async () => {
+            saveWord.disabled = true;
+            try {
+              const saved = await chrome.runtime.sendMessage({
+                type: "save-card",
+                word,
+                cue,
+                translation: result.translation,
+                id,
+              });
+              if (saved.error) throw new Error(saved.error);
+              if (version === generation) {
+                dismiss();
+                resumePlayer();
+              }
+            } catch (error) {
+              if (version === generation) {
+                hintText.textContent =
+                  error.message || "Не вдалося зберегти картку.";
+                saveWord.disabled = false;
+              }
+            }
+          };
+        } catch (error) {
+          if (version === generation)
+            show(button, error.message || "Не вдалося отримати переклад.");
         }
-        if (version === generation) show(button, text);
       }, 350);
     }
+    function leaveHint() {
+      clearTimeout(hintLeaveTimer);
+      hintLeaveTimer = setTimeout(() => {
+        hintLeaveTimer = undefined;
+        if (!hoveredButton && !focusedButton && !hintEngaged) {
+          dismiss();
+          scheduleResume();
+        }
+      }, 350);
+    }
+    hint.onpointerenter = () => {
+      clearTimeout(hintLeaveTimer);
+      hintLeaveTimer = undefined;
+      hintEngaged = true;
+      clearTimeout(resumeTimer);
+    };
+    hint.onpointerleave = () => {
+      hintEngaged = false;
+      leaveHint();
+    };
+    hint.onfocusin = () => {
+      clearTimeout(hintLeaveTimer);
+      hintLeaveTimer = undefined;
+      hintEngaged = true;
+      clearTimeout(resumeTimer);
+    };
+    hint.onfocusout = (event) => {
+      if (hint.contains(event.relatedTarget)) return;
+      hintEngaged = false;
+      leaveHint();
+    };
     function render() {
       frame = 0;
       const parent = document.fullscreenElement || document.body;
@@ -309,6 +383,8 @@
         button.setAttribute("aria-label", word);
         button.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${height}px`;
         button.onpointerenter = () => {
+          clearTimeout(hintLeaveTimer);
+          hintLeaveTimer = undefined;
           hoveredButton = button;
           select(button);
           pausePlayer();
@@ -326,8 +402,10 @@
             !phraseOpen &&
             activeButton === button &&
             focusedButton !== button
-          )
-            dismiss();
+          ) {
+            if (hint.hidden) dismiss();
+            else leaveHint();
+          }
           scheduleResume();
         };
         button.onblur = () => {
@@ -337,8 +415,10 @@
             !phraseOpen &&
             activeButton === button &&
             hoveredButton !== button
-          )
-            dismiss();
+          ) {
+            if (hint.hidden) dismiss();
+            else leaveHint();
+          }
           scheduleResume();
         };
         button.onpointerdown = (event) => {
@@ -356,41 +436,10 @@
             pointerId: event.pointerId,
           };
         };
-        button.onclick = async (event) => {
+        button.onclick = (event) => {
           event.stopPropagation();
           if (suppressClick || phraseOpen) return;
           select(button);
-          if (saving) return;
-          saving = true;
-          clearTimeout(timer);
-          generation++;
-          const version = generation;
-          const word = button.getAttribute("aria-label");
-          const cue = currentCue;
-          try {
-            show(button, "Зберігаємо…");
-            const translated = await chrome.runtime.sendMessage({
-              type: "translate",
-              word,
-              cue,
-            });
-            if (!translated.translation)
-              throw new Error(translated.error || "Переклад недоступний.");
-            const result = await chrome.runtime.sendMessage({
-              type: "save-card",
-              word,
-              cue,
-              translation: translated.translation,
-              id: crypto.randomUUID(),
-            });
-            if (result.error) throw new Error(result.error);
-            if (version === generation) show(button, "Додано до колекції");
-          } catch (error) {
-            if (version === generation)
-              show(button, error.message || "Не вдалося зберегти картку.");
-          } finally {
-            saving = false;
-          }
         };
         button.onkeydown = (event) => {
           if (event.key === "Escape") dismiss();
