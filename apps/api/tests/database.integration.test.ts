@@ -42,6 +42,8 @@ test(
       "007_mixed_directions.sql",
       "008_song_library.sql",
       "009_analysis_cards.sql",
+      "010_subtitle_settings.sql",
+      "011_subtitle_default_collection.sql",
     ]);
     assert.deepEqual(await migrateDatabase(pool), []);
     const collection = randomUUID();

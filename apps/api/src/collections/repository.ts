@@ -386,53 +386,63 @@ export async function createCard(
   input: CardInput,
   allowDuplicate: boolean,
 ) {
-  return transaction(pool, async (client) => {
-    await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [id]);
-    if (!(await lockCollection(client, collectionId))) return null;
-    const existing = await client.query<CardRow>(
-      "SELECT *, '{}'::jsonb AS progress FROM cards WHERE id=$1",
-      [id],
-    );
-    if (existing.rows[0]) {
-      const row = cardFromRow(existing.rows[0]);
-      const same =
-        row.collectionId === collectionId &&
-        row.english === input.english &&
-        row.ukrainian === input.ukrainian &&
-        JSON.stringify(row.acceptedAnswers.english) ===
-          JSON.stringify(input.acceptedAnswers.english) &&
-        JSON.stringify(row.acceptedAnswers.ukrainian) ===
-          JSON.stringify(input.acceptedAnswers.ukrainian) &&
-        row.exampleEn === input.exampleEn &&
-        row.exampleUk === input.exampleUk &&
-        row.note === input.note &&
-        (input.partOfSpeech === undefined ||
-          row.partOfSpeech === input.partOfSpeech) &&
-        JSON.stringify(row.tags) === JSON.stringify(input.tags);
-      if (!same) throw new ConflictError("id");
-      return { card: row, created: false };
-    }
-    if (!allowDuplicate && (await hasDuplicate(client, collectionId, input)))
-      throw new ConflictError("duplicate");
-    const result = await client.query<CardRow>(
-      `INSERT INTO cards (id,collection_id,english,ukrainian,accepted_answers,example_en,example_uk,note,tags,part_of_speech,content_version)
+  return transaction(pool, (client) =>
+    createCardInTransaction(client, collectionId, id, input, allowDuplicate),
+  );
+}
+
+export async function createCardInTransaction(
+  client: PoolClient,
+  collectionId: string,
+  id: string,
+  input: CardInput,
+  allowDuplicate: boolean,
+) {
+  await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [id]);
+  if (!(await lockCollection(client, collectionId))) return null;
+  const existing = await client.query<CardRow>(
+    "SELECT *, '{}'::jsonb AS progress FROM cards WHERE id=$1",
+    [id],
+  );
+  if (existing.rows[0]) {
+    const row = cardFromRow(existing.rows[0]);
+    const same =
+      row.collectionId === collectionId &&
+      row.english === input.english &&
+      row.ukrainian === input.ukrainian &&
+      JSON.stringify(row.acceptedAnswers.english) ===
+        JSON.stringify(input.acceptedAnswers.english) &&
+      JSON.stringify(row.acceptedAnswers.ukrainian) ===
+        JSON.stringify(input.acceptedAnswers.ukrainian) &&
+      row.exampleEn === input.exampleEn &&
+      row.exampleUk === input.exampleUk &&
+      row.note === input.note &&
+      (input.partOfSpeech === undefined ||
+        row.partOfSpeech === input.partOfSpeech) &&
+      JSON.stringify(row.tags) === JSON.stringify(input.tags);
+    if (!same) throw new ConflictError("id");
+    return { card: row, created: false };
+  }
+  if (!allowDuplicate && (await hasDuplicate(client, collectionId, input)))
+    throw new ConflictError("duplicate");
+  const result = await client.query<CardRow>(
+    `INSERT INTO cards (id,collection_id,english,ukrainian,accepted_answers,example_en,example_uk,note,tags,part_of_speech,content_version)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,1) RETURNING *, '{}'::jsonb AS progress`,
-      [
-        id,
-        collectionId,
-        input.english,
-        input.ukrainian,
-        JSON.stringify(input.acceptedAnswers),
-        input.exampleEn,
-        input.exampleUk,
-        input.note,
-        input.tags,
-        input.partOfSpeech ?? null,
-      ],
-    );
-    await touchCollection(client, collectionId);
-    return { card: cardFromRow(result.rows[0]), created: true };
-  });
+    [
+      id,
+      collectionId,
+      input.english,
+      input.ukrainian,
+      JSON.stringify(input.acceptedAnswers),
+      input.exampleEn,
+      input.exampleUk,
+      input.note,
+      input.tags,
+      input.partOfSpeech ?? null,
+    ],
+  );
+  await touchCollection(client, collectionId);
+  return { card: cardFromRow(result.rows[0]), created: true };
 }
 
 export async function updateCard(

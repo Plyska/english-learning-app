@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="uk">
+  <meta charset="utf-8" /><title>Субтитри HDrezka</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      font: 15px/1.45 system-ui;
+    }
+    body {
+      width: 280px;
+      margin: 16px;
+    }
+    h1 {
+      font-size: 19px;
+    }
+    label,
+    input,
+    button {
+      display: block;
+    }
+    input,
+    button {
+      font: inherit;
+      margin: 8px 0;
+      padding: 6px;
+    }
+    input {
+      width: 94%;
+    }
+  </style>
+  <h1>Субтитри HDrezka</h1>
+  <p>У плеєрі вибери «Оригінал + субтитри» й увімкни англійські субтитри.</p>
+  <button id="toggle" disabled>Увімкнути у вкладці</button>
+  <details id="settings">
+    <summary>Підключення до застосунку</summary>
+    <label for="code">Код зі сторінки «Субтитри»</label
+    ><input id="code" type="password" autocomplete="off" />
+    <button id="connect">Зберегти код</button>
+  </details>
+  <p id="status" role="status"></p>
+  <script src="popup.js"></script>
+</html>
