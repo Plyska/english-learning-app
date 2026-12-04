@@ -73,11 +73,7 @@ async function handle(message, sender) {
       },
       body: JSON.stringify(
         message.type === "translate"
-          ? {
-              word: message.word,
-              cue: message.cue,
-              ...(message.contextual ? { contextual: true } : {}),
-            }
+          ? { word: message.word, cue: message.cue }
           : {
               word: message.word,
               cue: message.cue,

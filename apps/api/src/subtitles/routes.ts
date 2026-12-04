@@ -5,7 +5,7 @@ import { z } from "zod";
 import { getDatabasePool } from "../db/pool.js";
 import { ConflictError } from "../collections/repository.js";
 import { saveSubtitleCard } from "./repository.js";
-import { lookupSubtitleWord } from "./dictionary.js";
+// import { lookupSubtitleWord } from "./dictionary.js";
 
 const input = z
   .strictObject({
@@ -179,6 +179,8 @@ export function createSubtitleRouter(translate: Translate = translateWord) {
       res.status(400).json({ error: "Перевір слово та репліку." });
       return;
     }
+    // Dictionary lookup is paused until its translations are improved.
+    /*
     if (!parsed.data.contextual) {
       const options = lookupSubtitleWord(parsed.data.word);
       if (options.length) {
@@ -190,6 +192,7 @@ export function createSubtitleRouter(translate: Translate = translateWord) {
         return;
       }
     }
+    */
     const key = JSON.stringify([parsed.data.word, parsed.data.cue]);
     let result = cache.get(key);
     if (result) {

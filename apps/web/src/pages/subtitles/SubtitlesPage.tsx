@@ -154,21 +154,9 @@ export function SubtitlesPage() {
           </li>
         </ol>
         <p className="text-sm text-muted-foreground">
-          Для окремих слів використовується локальний словник. Фрази, відсутні в
-          словнику слова та переклад за контекстом надсилаються до Gemini. Новий
-          код замінює попередній.
-        </p>
-        <p className="text-sm text-muted-foreground">
-          Дані словника — учасники Wiktionary, через kaikki.org і
-          koreader-dicts.{" "}
-          <a
-            href="https://creativecommons.org/licenses/by-sa/4.0/"
-            target="_blank"
-            rel="noreferrer"
-          >
-            CC BY-SA 4.0
-          </a>
-          .
+          Для перекладу локальний API передає слово й поточну репліку до Gemini.
+          Код дозволяє розширенню перекладати слова й додавати картки до
+          вибраної колекції. Новий код замінює попередній.
         </p>
         <div className="button-row">
           <Button disabled={busy} onClick={() => void connection("connect")}>
