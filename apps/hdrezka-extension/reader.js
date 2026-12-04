@@ -50,6 +50,12 @@
       .translation { position:absolute; display:flex; align-items:center; gap:.35rem; box-sizing:border-box; max-width:min(24rem,96%); width:max-content; padding:.4rem .45rem .4rem .75rem; border-radius:8px; background:#221d24; color:white; box-shadow:0 2px 8px #0006; font:500 16px/1.4 system-ui,sans-serif; pointer-events:auto; overflow-wrap:anywhere; }
       .translation[hidden] { display:none; }
       .translation p { margin:0; padding-right:.75rem; border-right:1px solid rgba(255,255,255,.2); white-space:pre-wrap; min-width:0; }
+      .word-content { display:flex; flex-direction:column; align-items:flex-start; gap:3px; min-width:0; padding-right:.75rem; border-right:1px solid rgba(255,255,255,.2); }
+      .word-content p { padding:0; border:0; }
+      .word-content select { box-sizing:border-box; max-width:100%; border:0; padding:0; background:#221d24; color:white; font:inherit; cursor:pointer; }
+      .word-content .context { border:0; padding:0; background:transparent; color:#b6c1b9; font:400 12px/1.3 system-ui,sans-serif; text-decoration:underline; text-underline-offset:2px; cursor:pointer; }
+      .word-content .context:hover { color:white; }
+      .word-content [hidden] { display:none; }
       .translation .add { flex:none; align-self:center; display:flex; align-items:center; justify-content:center; width:32px; height:32px; padding:0; border:0; background:transparent; color:rgba(255,255,255,.65); cursor:pointer; }
       .translation .add::before { content:""; width:14px; height:14px; background:linear-gradient(currentColor,currentColor) center / 14px 1.5px no-repeat, linear-gradient(currentColor,currentColor) center / 1.5px 14px no-repeat; }
       .translation .add:not(:disabled):hover { color:rgba(255,255,255,.95); }
@@ -62,11 +68,22 @@
     hint.hidden = true;
     const hintText = document.createElement("p");
     hintText.setAttribute("aria-live", "polite");
+    const wordContent = document.createElement("div");
+    wordContent.className = "word-content";
+    const wordOptions = document.createElement("select");
+    wordOptions.setAttribute("aria-label", "Значення зі словника");
+    wordOptions.hidden = true;
+    const contextual = document.createElement("button");
+    contextual.className = "context";
+    contextual.type = "button";
+    contextual.textContent = "Перекласти в контексті";
+    contextual.hidden = true;
+    wordContent.append(hintText, wordOptions, contextual);
     const saveWord = document.createElement("button");
     saveWord.className = "add";
     saveWord.type = "button";
     saveWord.setAttribute("aria-label", "Додати до колекції");
-    hint.append(hintText, saveWord);
+    hint.append(wordContent, saveWord);
     const panel = document.createElement("div");
     panel.className = "translation";
     panel.hidden = true;
@@ -287,8 +304,13 @@
       hintText.textContent = message;
       hint.hidden = false;
       hint.style.left =
-        Math.max(0, Math.min(r.left - h.left, h.width - hint.offsetWidth)) +
-        "px";
+        Math.max(
+          0,
+          Math.min(
+            r.left + r.width / 2 - h.left - hint.offsetWidth + 23,
+            h.width - hint.offsetWidth,
+          ),
+        ) + "px";
       const top = r.top - h.top - hint.offsetHeight - 5;
       hint.style.top =
         (top < 0
@@ -305,6 +327,8 @@
         cue = currentCue;
       const id = crypto.randomUUID();
       saveWord.disabled = true;
+      wordOptions.hidden = true;
+      contextual.hidden = true;
       timer = setTimeout(async () => {
         if (version !== generation) return;
         show(button, "Перекладаємо…");
@@ -317,7 +341,54 @@
           if (!result?.translation)
             throw new Error(result?.error || "Переклад недоступний.");
           if (version !== generation) return;
-          show(button, result.translation);
+          let translation = result.translation;
+          if (result.source === "dictionary" && Array.isArray(result.options)) {
+            wordOptions.replaceChildren();
+            result.options.forEach((item, index) => {
+              const option = document.createElement("option");
+              option.value = String(index);
+              option.textContent = item.lemma
+                ? `${item.translation} (${item.lemma})`
+                : item.translation;
+              wordOptions.append(option);
+            });
+            wordOptions.hidden = false;
+            contextual.hidden = false;
+            contextual.disabled = false;
+            wordOptions.onchange = () => {
+              translation =
+                result.options[Number(wordOptions.value)].translation;
+            };
+            show(button, "Словник");
+            contextual.onclick = async () => {
+              contextual.disabled = true;
+              try {
+                const contextualResult = await chrome.runtime.sendMessage({
+                  type: "translate",
+                  word,
+                  cue,
+                  contextual: true,
+                });
+                if (!contextualResult?.translation)
+                  throw new Error(
+                    contextualResult?.error || "Переклад недоступний.",
+                  );
+                if (version !== generation) return;
+                translation = contextualResult.translation;
+                wordOptions.hidden = true;
+                contextual.hidden = true;
+                show(button, translation);
+              } catch (error) {
+                if (version === generation) {
+                  hintText.textContent =
+                    error.message || "Переклад недоступний.";
+                  contextual.disabled = false;
+                }
+              }
+            };
+          } else {
+            show(button, translation);
+          }
           saveWord.disabled = false;
           saveWord.onclick = async () => {
             saveWord.disabled = true;
@@ -326,7 +397,7 @@
                 type: "save-card",
                 word,
                 cue,
-                translation: result.translation,
+                translation,
                 id,
               });
               if (saved.error) throw new Error(saved.error);
